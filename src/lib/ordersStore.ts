@@ -1,0 +1,173 @@
+import fs from "fs";
+import path from "path";
+
+export type OrderStatus =
+  | "En attente"
+  | "En préparation"
+  | "Expédiée"
+  | "Prête au retrait"
+  | "Livrée"
+  | "Annulée";
+
+export interface OrderItem {
+  slug: string;
+  title: string;
+  brand: string;
+  size: string;
+  price: number;
+  qty: number;
+}
+
+export interface Order {
+  id: string;
+  createdAt: string;
+  status: OrderStatus;
+  amount: number;
+  shipping: "bpost" | "pickup";
+  paymentMethod: string;
+  paymentMode: "mollie" | "simulation";
+  customer: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    address: string;
+    zip: string;
+    city: string;
+  };
+  items: OrderItem[];
+}
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+
+const SEED_ORDERS: Order[] = [
+  {
+    id: "OS-2026-1001",
+    createdAt: "2026-11-23T14:22:00.000Z",
+    status: "En préparation",
+    amount: 45.0,
+    shipping: "pickup",
+    paymentMethod: "bancontact",
+    paymentMode: "simulation",
+    customer: {
+      firstName: "Camille",
+      lastName: "Dupont",
+      email: "camille.dupont@example.be",
+      address: "Rue Vinâve d'Île 12",
+      zip: "4000",
+      city: "Liège",
+    },
+    items: [
+      {
+        slug: "athena-or",
+        title: "ATHENA OR",
+        brand: "Tellmee",
+        size: "Unique",
+        price: 45.0,
+        qty: 1,
+      },
+    ],
+  },
+  {
+    id: "OS-2026-1002",
+    createdAt: "2026-11-23T17:05:00.000Z",
+    status: "En attente",
+    amount: 69.9,
+    shipping: "bpost",
+    paymentMethod: "belfius",
+    paymentMode: "simulation",
+    customer: {
+      firstName: "Thomas",
+      lastName: "Laurent",
+      email: "thomas.laurent@example.be",
+      address: "Avenue Louise 140",
+      zip: "1050",
+      city: "Bruxelles",
+    },
+    items: [
+      {
+        slug: "casquette-belgium",
+        title: "Casquette / Belgium",
+        brand: "STRØM",
+        size: "Unique",
+        price: 29.95,
+        qty: 1,
+      },
+      {
+        slug: "collier-zodiac",
+        title: "Collier Zodiac",
+        brand: "Folies à Trois",
+        size: "Unique",
+        price: 39.95,
+        qty: 1,
+      },
+    ],
+  },
+  {
+    id: "OS-2026-1003",
+    createdAt: "2026-11-22T10:15:00.000Z",
+    status: "Livrée",
+    amount: 36.94,
+    shipping: "bpost",
+    paymentMethod: "creditcard",
+    paymentMode: "simulation",
+    customer: {
+      firstName: "Sophie",
+      lastName: "Martin",
+      email: "sophie.martin@example.be",
+      address: "Rue de Fer 45",
+      zip: "5000",
+      city: "Namur",
+    },
+    items: [
+      {
+        slug: "casquette-frites",
+        title: "Casquette / Frites",
+        brand: "STRØM",
+        size: "Unique",
+        price: 29.95,
+        qty: 1,
+      },
+    ],
+  },
+];
+
+function ensureFile() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(ORDERS_FILE)) {
+    fs.writeFileSync(ORDERS_FILE, JSON.stringify(SEED_ORDERS, null, 2), "utf-8");
+  }
+}
+
+export function readOrders(): Order[] {
+  ensureFile();
+  try {
+    const raw = fs.readFileSync(ORDERS_FILE, "utf-8");
+    return JSON.parse(raw) as Order[];
+  } catch {
+    return SEED_ORDERS;
+  }
+}
+
+export function saveOrders(orders: Order[]) {
+  ensureFile();
+  fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+}
+
+export function addOrder(order: Order) {
+  const orders = readOrders();
+  orders.unshift(order);
+  saveOrders(orders);
+  return order;
+}
+
+export function updateOrderStatus(id: string, status: OrderStatus): Order | null {
+  const orders = readOrders();
+  const idx = orders.findIndex((o) => o.id === id);
+  if (idx === -1) return null;
+  orders[idx].status = status;
+  saveOrders(orders);
+  return orders[idx];
+}
