@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import type { Order, OrderStatus } from "@/lib/ordersStore";
 import type { Product } from "@/data/products";
 import type { BlogPost, Member } from "@/lib/store";
+import type { ChatbotConfig, ChatbotRule } from "@/lib/chatbotStore";
 
 const STATUS_OPTIONS: OrderStatus[] = [
   "En attente",
@@ -25,7 +26,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 
 const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 
-type AdminTab = "orders" | "products" | "blog" | "members";
+type AdminTab = "orders" | "products" | "blog" | "members" | "chatbot";
 
 interface MemberWithStats extends Member {
   ordersCount: number;
@@ -65,21 +66,28 @@ export default function AdminPage() {
     titleEn: "",
     excerptFr: "",
     contentFr: "",
+    videoUrl: "",
     sentAsNewsletter: true,
   });
 
   // Members
   const [members, setMembers] = useState<MemberWithStats[]>([]);
 
+  // Chatbot IA
+  const [chatbotConfig, setChatbotConfig] = useState<ChatbotConfig | null>(null);
+  const [chatbotSaving, setChatbotSaving] = useState(false);
+  const [chatbotMsg, setChatbotMsg] = useState<string | null>(null);
+
   const loadAll = async (pwd: string) => {
     setLoading(true);
     setError(null);
     try {
-      const [ordRes, prodRes, blogRes, memRes] = await Promise.all([
+      const [ordRes, prodRes, blogRes, memRes, chatRes] = await Promise.all([
         fetch("/api/orders", { headers: { "x-admin-password": pwd } }),
         fetch("/api/products"),
         fetch("/api/blog"),
         fetch("/api/members", { headers: { "x-admin-password": pwd } }),
+        fetch("/api/chatbot-config"),
       ]);
       if (!ordRes.ok) {
         const d = await ordRes.json();
@@ -91,6 +99,7 @@ export default function AdminPage() {
       const prodData = await prodRes.json();
       const blogData = await blogRes.json();
       const memData = await memRes.json();
+      const chatData = await chatRes.json();
 
       setAuthedPwd(pwd);
       setOrders(ordData.orders || []);
@@ -98,11 +107,69 @@ export default function AdminPage() {
       setProducts(prodData.products || []);
       setPosts(blogData.posts || []);
       setMembers(memData.members || []);
+      if (chatData.config) setChatbotConfig(chatData.config);
     } catch {
       setError("Erreur de chargement.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSaveChatbot = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!authedPwd || !chatbotConfig) return;
+    setChatbotSaving(true);
+    setChatbotMsg(null);
+    try {
+      const res = await fetch("/api/chatbot-config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "x-admin-password": authedPwd },
+        body: JSON.stringify({ config: chatbotConfig }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        setChatbotConfig(d.config);
+        setChatbotMsg("Configuration du Chatbot enregistrée !");
+      } else {
+        setChatbotMsg("Erreur lors de l'enregistrement.");
+      }
+    } finally {
+      setChatbotSaving(false);
+    }
+  };
+
+  const handleAddChatbotRule = () => {
+    if (!chatbotConfig) return;
+    const newRule: ChatbotRule = {
+      id: `rule-${Date.now()}`,
+      title: "Nouvelle règle",
+      keywords: "exemple, mot-clé",
+      responseFr: "Réponse personnalisée en français...",
+      responseEn: "Custom response in English...",
+      linkHref: "/notre-boutique",
+      linkLabel: "Voir la boutique",
+      active: true,
+    };
+    setChatbotConfig({
+      ...chatbotConfig,
+      customRules: [newRule, ...chatbotConfig.customRules],
+    });
+  };
+
+  const handleUpdateChatbotRule = (id: string, patch: Partial<ChatbotRule>) => {
+    if (!chatbotConfig) return;
+    setChatbotConfig({
+      ...chatbotConfig,
+      customRules: chatbotConfig.customRules.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+    });
+  };
+
+  const handleDeleteChatbotRule = (id: string) => {
+    if (!chatbotConfig) return;
+    setChatbotConfig({
+      ...chatbotConfig,
+      customRules: chatbotConfig.customRules.filter((r) => r.id !== id),
+    });
   };
 
   const handleStatusChange = async (id: string, status: OrderStatus) => {
@@ -181,7 +248,7 @@ export default function AdminPage() {
     if (res.ok) {
       const d = await res.json();
       setPosts((prev) => [d.post, ...prev]);
-      setPostDraft({ titleFr: "", titleEn: "", excerptFr: "", contentFr: "", sentAsNewsletter: true });
+      setPostDraft({ titleFr: "", titleEn: "", excerptFr: "", contentFr: "", videoUrl: "", sentAsNewsletter: true });
     }
   };
 
@@ -292,6 +359,7 @@ export default function AdminPage() {
           { id: "products", label: `Boutique & Import (${products.length})` },
           { id: "blog", label: `Blog & Newsletter (${posts.length})` },
           { id: "members", label: `Clients / Membres (${members.length})` },
+          { id: "chatbot", label: "Chatbot IA" },
         ].map((t) => (
           <button
             key={t.id}
@@ -539,6 +607,12 @@ export default function AdminPage() {
               placeholder="Résumé court"
               className="w-full px-3 py-2 border border-stone-300 rounded-lg"
             />
+            <input
+              value={postDraft.videoUrl}
+              onChange={(e) => setPostDraft({ ...postDraft, videoUrl: e.target.value })}
+              placeholder="URL vidéo Facebook / Reel / YouTube (optionnel)"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg"
+            />
             <textarea
               rows={4}
               required
@@ -577,8 +651,8 @@ export default function AdminPage() {
 
       {/* ONGLET MEMBRES / CLIENTS */}
       {tab === "members" && (
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
-          <table className="w-full text-left text-sm">
+        <div className="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-onesuch-cream border-b border-stone-200 text-xs uppercase text-stone-600">
               <tr>
                 <th className="py-3 px-4">Membre</th>
@@ -603,6 +677,235 @@ export default function AdminPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* ONGLET CHATBOT IA */}
+      {tab === "chatbot" && chatbotConfig && (
+        <form onSubmit={handleSaveChatbot} className="space-y-6">
+          <div className="bg-white border border-stone-200 rounded-xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-onesuch-navy">Configuration du Chatbot IA (Gratuit)</h2>
+                <p className="text-xs text-stone-600 mt-0.5">
+                  Cascade IA gratuite (Ollama local → Groq / Gemini / OpenRouter gratuits → Moteur sémantique intégré 0 €).
+                </p>
+              </div>
+              <button
+                type="submit"
+                disabled={chatbotSaving}
+                className="px-5 py-2.5 rounded-xl bg-onesuch-navy hover:bg-onesuch-navyDark text-white text-sm font-bold transition"
+              >
+                {chatbotSaving ? "Enregistrement..." : "💾 Enregistrer la configuration"}
+              </button>
+            </div>
+
+            {chatbotMsg && (
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                {chatbotMsg}
+              </div>
+            )}
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Nom de l&apos;assistant</label>
+                <input
+                  type="text"
+                  value={chatbotConfig.botName}
+                  onChange={(e) => setChatbotConfig({ ...chatbotConfig, botName: e.target.value })}
+                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Sous-titre</label>
+                <input
+                  type="text"
+                  value={chatbotConfig.subtitle}
+                  onChange={(e) => setChatbotConfig({ ...chatbotConfig, subtitle: e.target.value })}
+                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Moteur IA</label>
+                <select
+                  value={chatbotConfig.aiProvider}
+                  onChange={(e) =>
+                    setChatbotConfig({
+                      ...chatbotConfig,
+                      aiProvider: e.target.value as ChatbotConfig["aiProvider"],
+                    })
+                  }
+                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm bg-white"
+                >
+                  <option value="auto">Auto (Ollama → APIs gratuites → Intégré)</option>
+                  <option value="builtin">Moteur intégré (100% autonome, sans clé API)</option>
+                  <option value="ollama">Ollama Local (localhost:11434)</option>
+                  <option value="groq">Groq Free Tier</option>
+                  <option value="gemini">Google Gemini Free</option>
+                  <option value="openrouter">OpenRouter Free</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Message d&apos;accueil (FR)</label>
+                <textarea
+                  rows={2}
+                  value={chatbotConfig.welcomeMessageFr}
+                  onChange={(e) => setChatbotConfig({ ...chatbotConfig, welcomeMessageFr: e.target.value })}
+                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Message d&apos;accueil (EN)</label>
+                <textarea
+                  rows={2}
+                  value={chatbotConfig.welcomeMessageEn}
+                  onChange={(e) => setChatbotConfig({ ...chatbotConfig, welcomeMessageEn: e.target.value })}
+                  className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1">
+                Instructions générales (prompt système pour l&apos;IA)
+              </label>
+              <textarea
+                rows={3}
+                value={chatbotConfig.systemInstructions}
+                onChange={(e) => setChatbotConfig({ ...chatbotConfig, systemInstructions: e.target.value })}
+                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-stone-700 mb-1">
+                Suggestions rapides (1 par ligne)
+              </label>
+              <textarea
+                rows={3}
+                value={chatbotConfig.quickPrompts.join("\n")}
+                onChange={(e) =>
+                  setChatbotConfig({
+                    ...chatbotConfig,
+                    quickPrompts: e.target.value
+                      .split("\n")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Règles personnalisées */}
+          <div className="bg-white border border-stone-200 rounded-xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-onesuch-navy">
+                  Règles métier personnalisées ({chatbotConfig.customRules.length})
+                </h3>
+                <p className="text-xs text-stone-600">
+                  Ex. : pièces uniques disponibles uniquement en magasin, plusieurs sortes/coloris, tailles sur place…
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddChatbotRule}
+                className="px-4 py-2 rounded-lg bg-onesuch-gold text-onesuch-navy text-xs font-bold hover:opacity-90"
+              >
+                + Ajouter une règle
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {chatbotConfig.customRules.map((rule) => (
+                <div key={rule.id} className="border border-stone-200 rounded-xl p-4 bg-onesuch-cream/40 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value={rule.title}
+                      onChange={(e) => handleUpdateChatbotRule(rule.id, { title: e.target.value })}
+                      className="font-bold text-sm text-onesuch-navy bg-white border border-stone-300 rounded-lg px-3 py-1.5 flex-1 min-w-[200px]"
+                      placeholder="Titre de la règle"
+                    />
+                    <label className="flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={rule.active}
+                        onChange={(e) => handleUpdateChatbotRule(rule.id, { active: e.target.checked })}
+                      />
+                      Active
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteChatbotRule(rule.id)}
+                      className="text-xs font-bold text-rose-600 hover:underline px-2 py-1"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-stone-600 mb-1">
+                      Mots-clés déclencheurs (séparés par des virgules)
+                    </label>
+                    <input
+                      type="text"
+                      value={rule.keywords}
+                      onChange={(e) => handleUpdateChatbotRule(rule.id, { keywords: e.target.value })}
+                      className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"
+                    />
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-stone-600 mb-1">Réponse FR</label>
+                      <textarea
+                        rows={2}
+                        value={rule.responseFr}
+                        onChange={(e) => handleUpdateChatbotRule(rule.id, { responseFr: e.target.value })}
+                        className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-stone-600 mb-1">Réponse EN</label>
+                      <textarea
+                        rows={2}
+                        value={rule.responseEn}
+                        onChange={(e) => handleUpdateChatbotRule(rule.id, { responseEn: e.target.value })}
+                        className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-stone-600 mb-1">Lien suggéré (ex: /lookbook)</label>
+                      <input
+                        type="text"
+                        value={rule.linkHref}
+                        onChange={(e) => handleUpdateChatbotRule(rule.id, { linkHref: e.target.value })}
+                        className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-stone-600 mb-1">Libellé du bouton</label>
+                      <input
+                        type="text"
+                        value={rule.linkLabel}
+                        onChange={(e) => handleUpdateChatbotRule(rule.id, { linkLabel: e.target.value })}
+                        className="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-xs bg-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </form>
       )}
     </div>
   );

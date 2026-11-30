@@ -1,0 +1,91 @@
+[
+  {
+    "id": "OS-2026-1001",
+    "createdAt": "2026-11-23T14:22:00.000Z",
+    "status": "En préparation",
+    "amount": 45,
+    "shipping": "pickup",
+    "paymentMethod": "bancontact",
+    "paymentMode": "simulation",
+    "customer": {
+      "firstName": "Camille",
+      "lastName": "Dupont",
+      "email": "camille.dupont@example.be",
+      "address": "Rue Vinâve d'Île 12",
+      "zip": "4000",
+      "city": "Liège"
+    },
+    "items": [
+      {
+        "slug": "athena-or",
+        "title": "ATHENA OR",
+        "brand": "Tellmee",
+        "size": "Unique",
+        "price": 45,
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "OS-2026-1002",
+    "createdAt": "2026-11-23T17:05:00.000Z",
+    "status": "En attente",
+    "amount": 69.9,
+    "shipping": "bpost",
+    "paymentMethod": "belfius",
+    "paymentMode": "simulation",
+    "customer": {
+      "firstName": "Thomas",
+      "lastName": "Laurent",
+      "email": "thomas.laurent@example.be",
+      "address": "Avenue Louise 140",
+      "zip": "1050",
+      "city": "Bruxelles"
+    },
+    "items": [
+      {
+        "slug": "casquette-belgium",
+        "title": "Casquette / Belgium",
+        "brand": "STRØM",
+        "size": "Unique",
+        "price": 29.95,
+        "qty": 1
+      },
+      {
+        "slug": "collier-zodiac",
+        "title": "Collier Zodiac",
+        "brand": "Folies à Trois",
+        "size": "Unique",
+        "price": 39.95,
+        "qty": 1
+      }
+    ]
+  },
+  {
+    "id": "OS-2026-1003",
+    "createdAt": "2026-11-22T10:15:00.000Z",
+    "status": "Livrée",
+    "amount": 36.94,
+    "shipping": "bpost",
+    "paymentMethod": "creditcard",
+    "paymentMode": "simulation",
+    "customer": {
+      "firstName": "Sophie",
+      "lastName": "Martin",
+      "email": "sophie.martin@example.be",
+      "address": "Rue de Fer 45",
+      "zip": "5000",
+      "city": "Namur"
+    },
+    "items": [
+      {
+        "slug": "casquette-frites",
+        "title": "Casquette / Frites",
+        "brand": "STRØM",
+        "size": "Unique",
+        "price": 29.95,
+        "qty": 1
+      }
+    ]
+  }
+]

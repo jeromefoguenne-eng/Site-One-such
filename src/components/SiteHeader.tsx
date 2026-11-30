@@ -99,14 +99,14 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <div className="xl:hidden bg-white border-t border-stone-200 px-4 py-4 space-y-3">
+        <div className="xl:hidden bg-white border-t border-stone-200 px-4 py-4 space-y-3 max-h-[calc(100dvh-5rem)] overflow-y-auto shadow-lg">
           <form onSubmit={onSearch} className="flex items-center border border-stone-300 rounded-lg px-3 py-2 bg-onesuch-cream">
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="bg-transparent text-sm outline-none flex-1"
+              className="bg-transparent text-base sm:text-sm outline-none flex-1"
             />
             <button type="submit" className="text-onesuch-navy font-semibold text-sm">OK</button>
           </form>

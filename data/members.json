@@ -1,0 +1,29 @@
+[
+  {
+    "id": "mem-1",
+    "firstName": "Camille",
+    "lastName": "Dupont",
+    "email": "camille.dupont@example.be",
+    "city": "Liège",
+    "joinedAt": "2026-10-14",
+    "newsletter": true
+  },
+  {
+    "id": "mem-2",
+    "firstName": "Thomas",
+    "lastName": "Laurent",
+    "email": "thomas.laurent@example.be",
+    "city": "Bruxelles",
+    "joinedAt": "2026-11-02",
+    "newsletter": true
+  },
+  {
+    "id": "mem-3",
+    "firstName": "Sophie",
+    "lastName": "Martin",
+    "email": "sophie.martin@example.be",
+    "city": "Namur",
+    "joinedAt": "2026-11-18",
+    "newsletter": false
+  }
+]

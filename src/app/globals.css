@@ -44,11 +44,41 @@ body {
   animation: floatSlow 4.5s ease-in-out infinite;
 }
 
+.reveal-section {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 16s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-up-delay,
-  .animate-float-slow {
+  .animate-float-slow,
+  .animate-ken-burns {
     animation: none !important;
+    transition: none !important;
+  }
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
     transition: none !important;
   }
 }

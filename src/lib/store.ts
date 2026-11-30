@@ -46,7 +46,12 @@ export interface BlogPost {
   contentFr: string;
   contentEn: string;
   image: string;
+  video?: string;
+  videoUrl?: string;
+  gallery?: string[];
   publishedAt: string;
+  sourcePlatform?: string;
+  sourceUrl?: string;
   sentAsNewsletter: boolean;
 }
 

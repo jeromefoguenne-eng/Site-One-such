@@ -1,0 +1,22 @@
+[
+  {
+    "id": "evt-1",
+    "titleFr": "Soirée Rencontre Créateurs Belges",
+    "titleEn": "Meet the Belgian Creators Evening",
+    "date": "2026-12-05",
+    "time": "18h00 – 21h00",
+    "location": "Passage Lemonnier 36, 4000 Liège",
+    "descriptionFr": "Présentation du lookbook hiver et rencontre avec les créateurs STRØM et Zusti Bijoux autour d'un verre.",
+    "descriptionEn": "Winter lookbook preview and meet-and-greet with STRØM and Zusti Bijoux designers."
+  },
+  {
+    "id": "evt-2",
+    "titleFr": "Nocturne Shopping de Noël au Passage Lemonnier",
+    "titleEn": "Christmas Late-Night Shopping at Passage Lemonnier",
+    "date": "2026-12-19",
+    "time": "10h30 – 20h00",
+    "location": "Passage Lemonnier 36, 4000 Liège",
+    "descriptionFr": "Idées cadeaux 100 % belges, emballages offerts et conseils personnalisés en boutique.",
+    "descriptionEn": "100% Belgian gift ideas, complimentary gift wrapping, and personal styling in store."
+  }
+]

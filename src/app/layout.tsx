@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { LangProvider } from "@/context/LangContext";
@@ -13,10 +13,16 @@ export const metadata: Metadata = {
     "Concept Store Belge au Passage Lemonnier 36 à Liège. Bijoux en ligne, lookbook mode en boutique et créateurs belges.",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-screen flex flex-col">
+      <body className="min-h-screen flex flex-col antialiased overflow-x-hidden">
         <LangProvider>
           <CartProvider>
             <SiteHeader />

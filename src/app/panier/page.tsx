@@ -34,14 +34,14 @@ export default function PanierPage() {
             {items.map((item) => (
               <div
                 key={item.key}
-                className="bg-white border border-stone-200 rounded-xl p-4 flex items-center gap-4"
+                className="bg-white border border-stone-200 rounded-xl p-4 flex flex-wrap sm:flex-nowrap items-center gap-4"
               >
                 <img
                   src={item.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
                   alt={item.title}
                   className="w-20 h-20 object-cover rounded-lg bg-stone-100 shrink-0"
                 />
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-[140px]">
                   <Link href={`/produit/${item.slug}`} className="font-bold text-stone-900 hover:text-onesuch-navy">
                     {item.title}
                   </Link>
@@ -50,10 +50,10 @@ export default function PanierPage() {
                   </p>
                   <p className="text-sm font-bold text-onesuch-navy mt-1">{fmt(item.price)}</p>
                 </div>
-                <div className="flex items-center gap-3 border border-stone-300 rounded-lg px-3 py-1.5 font-semibold">
-                  <button onClick={() => updateQty(item.key, -1)}>−</button>
-                  <span>{item.qty}</span>
-                  <button onClick={() => updateQty(item.key, 1)}>+</button>
+                <div className="flex items-center gap-2 border border-stone-300 rounded-lg px-2 py-1 font-semibold ml-auto">
+                  <button type="button" onClick={() => updateQty(item.key, -1)} className="w-7 h-7 flex items-center justify-center rounded hover:bg-stone-100">−</button>
+                  <span className="min-w-[20px] text-center">{item.qty}</span>
+                  <button type="button" onClick={() => updateQty(item.key, 1)} className="w-7 h-7 flex items-center justify-center rounded hover:bg-stone-100">+</button>
                 </div>
               </div>
             ))}

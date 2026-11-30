@@ -27,6 +27,7 @@ export async function POST(req: Request) {
     contentFr: body.contentFr || "",
     contentEn: body.contentEn || body.contentFr || "",
     image: body.image || "/wp-content/uploads/2025/05/Onesuch_val15-1024x682.jpg",
+    videoUrl: body.videoUrl ? String(body.videoUrl).trim() : undefined,
     publishedAt: new Date().toISOString().slice(0, 10),
     sentAsNewsletter: Boolean(body.sentAsNewsletter),
   };

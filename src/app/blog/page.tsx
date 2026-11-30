@@ -4,6 +4,42 @@ import React, { useEffect, useState } from "react";
 import { useLang } from "@/context/LangContext";
 import type { BlogPost } from "@/lib/store";
 
+function VideoEmbed({ url, title }: { url: string; title: string }) {
+  const clean = url.trim();
+  if (clean.includes("facebook.com") || clean.includes("fb.watch")) {
+    const src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&width=560`;
+    return (
+      <div className="aspect-video w-full bg-black overflow-hidden">
+        <iframe
+          src={src}
+          title={title}
+          className="w-full h-full border-0"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+  if (clean.includes("youtube.com") || clean.includes("youtu.be")) {
+    const id = clean.includes("youtu.be/")
+      ? clean.split("youtu.be/")[1]?.split(/[?&]/)[0]
+      : new URL(clean).searchParams.get("v");
+    if (id) {
+      return (
+        <div className="aspect-video w-full bg-black overflow-hidden">
+          <iframe
+            src={`https://www.youtube.com/embed/${id}`}
+            title={title}
+            className="w-full h-full border-0"
+            allowFullScreen
+          />
+        </div>
+      );
+    }
+  }
+  return <video src={clean} controls className="w-full aspect-video bg-black object-cover" />;
+}
+
 export default function BlogPage() {
   const { lang, t } = useLang();
   const [posts, setPosts] = useState<BlogPost[]>([]);
@@ -61,10 +97,15 @@ export default function BlogPage() {
         </div>
       </div>
 
+      {/* Articles Blog & Vidéos */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {posts.map((post) => (
           <article key={post.id} className="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col shadow-sm">
-            <img src={post.image} alt={lang === "fr" ? post.titleFr : post.titleEn} className="w-full h-64 object-cover" />
+            {post.videoUrl ? (
+              <VideoEmbed url={post.videoUrl} title={lang === "fr" ? post.titleFr : post.titleEn} />
+            ) : (
+              <img src={post.image} alt={lang === "fr" ? post.titleFr : post.titleEn} className="w-full h-64 object-cover" />
+            )}
             <div className="p-6 flex-1 flex flex-col gap-3">
               <div className="flex items-center justify-between text-xs text-stone-500">
                 <span>{post.publishedAt}</span>
@@ -87,6 +128,40 @@ export default function BlogPage() {
           </article>
         ))}
       </div>
+
+      {/* Flux officiel Facebook One Such */}
+      <section className="bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row gap-8 items-center justify-between">
+        <div className="space-y-3 max-w-lg">
+          <span className="text-xs font-bold uppercase tracking-wider text-onesuch-gold">Facebook HD</span>
+          <h2 className="text-2xl font-bold text-onesuch-navy">
+            {lang === "fr" ? "Toutes nos vidéos sur Facebook (@onesuch.be)" : "All Our Videos on Facebook (@onesuch.be)"}
+          </h2>
+          <p className="text-sm text-stone-600 leading-relaxed">
+            {lang === "fr"
+              ? "Retrouvez nos présentations créateurs, essayages et coulisses en haute définition directement depuis notre page Facebook officielle."
+              : "Watch our creator showcases, try-ons, and behind-the-scenes clips in HD directly from our official Facebook page."}
+          </p>
+          <a
+            href="https://www.facebook.com/onesuch.be/videos"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block bg-onesuch-navy hover:bg-onesuch-navyDark text-white text-sm font-semibold px-5 py-2.5 rounded-lg"
+          >
+            {lang === "fr" ? "Voir les vidéos sur Facebook →" : "Watch videos on Facebook →"}
+          </a>
+        </div>
+
+        <div className="w-full max-w-[500px] rounded-xl overflow-hidden border border-stone-200 bg-onesuch-cream">
+          <iframe
+            src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fonesuch.be&tabs=timeline&width=500&height=420&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false"
+            title="Page Facebook One Such"
+            width="500"
+            height="420"
+            className="w-full border-0"
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          />
+        </div>
+      </section>
     </div>
   );
 }
