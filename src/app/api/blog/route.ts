@@ -1,0 +1,38 @@
+import { NextResponse } from "next/server";
+import { getBlogPosts, saveBlogPosts, type BlogPost } from "@/lib/store";
+
+const ADMIN_PWD = process.env.ADMIN_PASSWORD || "onesuch2026";
+
+export async function GET() {
+  return NextResponse.json({ posts: getBlogPosts() });
+}
+
+export async function POST(req: Request) {
+  if (req.headers.get("x-admin-password") !== ADMIN_PWD) {
+    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  }
+  const body = await req.json();
+  const slug = String(body.titleFr || "article")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+  const post: BlogPost = {
+    id: `post-${Date.now()}`,
+    slug,
+    titleFr: body.titleFr || "Nouvel article",
+    titleEn: body.titleEn || body.titleFr || "New post",
+    excerptFr: body.excerptFr || "",
+    excerptEn: body.excerptEn || body.excerptFr || "",
+    contentFr: body.contentFr || "",
+    contentEn: body.contentEn || body.contentFr || "",
+    image: body.image || "/wp-content/uploads/2025/05/Onesuch_val15-1024x682.jpg",
+    publishedAt: new Date().toISOString().slice(0, 10),
+    sentAsNewsletter: Boolean(body.sentAsNewsletter),
+  };
+
+  const posts = getBlogPosts();
+  posts.unshift(post);
+  saveBlogPosts(posts);
+  return NextResponse.json({ post });
+}
