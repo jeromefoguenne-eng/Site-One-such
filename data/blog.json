@@ -1,5 +1,25 @@
 [
   {
+    "id": "fb-2026-12-01-grande-nocturne",
+    "slug": "grande-nocturne-noel-passage-lemonnier-liege",
+    "titleFr": "La Grande Nocturne approche… une jolie soirée d'hiver chez One Such",
+    "titleEn": "La Grande Nocturne is Coming… A Warm Winter Evening at One Such",
+    "excerptFr": "Jeudi 3 décembre de 17h à 21h : vin chaud aux épices, thés Ranieri, chorale sous la verrière et idées cadeaux belges au Passage Lemonnier 36.",
+    "excerptEn": "Thursday, December 3 from 5 PM to 9 PM: mulled spiced wine, Ranieri teas, live choir under the glass roof, and Belgian gift ideas at Passage Lemonnier 36.",
+    "contentFr": "La Grande Nocturne approche… et on vous réserve une jolie soirée chez One Such !\n\nCe jeudi 3 décembre, de 17h à 21h, nous vous invitons à pousser les portes de la boutique pour partager un moment chaleureux au cœur du Passage Lemonnier.\n\n• La chaleur d'un verre partagé : dès votre arrivée, profitez d'un verre de vin rouge chaud délicatement parfumé aux épices d'hiver ou découvrez notre nouvelle sélection de thés Ranieri.\n• La magie d'une chorale sous la verrière : laissez-vous porter par les voix de la chorale en direct et profitez de l'ambiance féerique du Passage Lemonnier.\n• Des cadeaux qui ont du sens : nous prendrons le temps de vous conseiller, vous pourrez composer votre wishlist de Noël en boutique, et les jolis emballages cadeaux sont offerts.\n\nInfos pratiques : Jeudi 3 décembre, 17h–21h · One Such — Passage Lemonnier 36, 4000 Liège.\n\nHoraires élargis dès le 1er décembre : du lundi au samedi 10h30–18h30, et les dimanches 6, 13 et 20 décembre 13h–18h30.",
+    "contentEn": "La Grande Nocturne is approaching… Join us on Thursday, December 3 from 5 PM to 9 PM at Passage Lemonnier 36, Liège for mulled winter wine, Ranieri teas, a live choir under the glass roof, complimentary gift wrapping, and extended December hours (Mon–Sat 10:30–18:30, Sundays Dec 6, 13 & 20 13:00–18:30).",
+    "image": "/wp-content/uploads/2026/12/nocturne-1.jpg",
+    "gallery": [
+      "/wp-content/uploads/2026/12/nocturne-1.jpg",
+      "/wp-content/uploads/2026/12/nocturne-2.jpg",
+      "/wp-content/uploads/2026/12/nocturne-3.jpg",
+      "/wp-content/uploads/2026/12/nocturne-4.jpg",
+      "/wp-content/uploads/2026/12/nocturne-5.jpg"
+    ],
+    "publishedAt": "2026-12-01",
+    "sentAsNewsletter": true
+  },
+  {
     "id": "fb-2026-11-27-strom-prix-ronds",
     "slug": "strom-mode-prix-ronds-liege",
     "titleFr": "STRØM passe en mode prix ronds chez One Such à Liège",

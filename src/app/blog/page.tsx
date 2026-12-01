@@ -125,9 +125,9 @@ export default function BlogPage() {
                 {lang === "fr" ? post.contentFr : post.contentEn}
               </p>
               {post.gallery && post.gallery.length > 1 && (
-                <div className="grid grid-cols-3 gap-2 pt-2">
-                  {post.gallery.slice(0, 3).map((img, i) => (
-                    <img key={i} src={img} alt="" className="w-full h-20 object-cover rounded-lg border border-stone-200" />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                  {post.gallery.slice(1, 5).map((img, i) => (
+                    <img key={i} src={img} alt="" className="w-full h-24 object-cover rounded-lg border border-stone-200" />
                   ))}
                 </div>
               )}
