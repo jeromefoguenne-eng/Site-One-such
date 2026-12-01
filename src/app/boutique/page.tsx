@@ -17,7 +17,7 @@ function BoutiqueContent() {
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState("featured");
   const [onlySocks, setOnlySocks] = useState(false);
-  const [lookbookBrand, setLookbookBrand] = useState<"all" | "STRØM" | "Mon Col d'Anvers">("all");
+  const [lookbookBrand, setLookbookBrand] = useState<"STRØM" | "Mon Col d'Anvers">("STRØM");
 
   useEffect(() => {
     setCategory(params.get("category") || "all");
@@ -299,14 +299,13 @@ function BoutiqueContent() {
 
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 {[
-                  { id: "all", label: "Les deux Lookbooks" },
                   { id: "STRØM", label: "Lookbook STRØM" },
                   { id: "Mon Col d'Anvers", label: "Lookbook Mon Col d'Anvers" },
                 ].map((b) => (
                   <button
                     key={b.id}
                     type="button"
-                    onClick={() => setLookbookBrand(b.id as "all" | "STRØM" | "Mon Col d'Anvers")}
+                    onClick={() => setLookbookBrand(b.id as "STRØM" | "Mon Col d'Anvers")}
                     className={`px-5 py-2.5 rounded-full font-serif text-sm transition ${
                       lookbookBrand === b.id
                         ? "bg-onesuch-navy text-white shadow"
@@ -373,10 +372,7 @@ function BoutiqueContent() {
                 },
               ];
 
-              const visibleChapters =
-                lookbookBrand === "all"
-                  ? chapters
-                  : chapters.filter((c) => c.brand === lookbookBrand);
+              const visibleChapters = chapters.filter((c) => c.brand === lookbookBrand);
 
               const renderLargePhoto = (
                 item: (typeof cleanClothing)[number],
