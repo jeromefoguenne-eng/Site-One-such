@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLang } from "@/context/LangContext";
 import { CREATORS_PROFILES } from "@/data/creators";
+import { NewsletterBanner } from "@/components/NewsletterBanner";
 
 export default function CreateursPage() {
   const { lang } = useLang();
@@ -75,6 +76,8 @@ export default function CreateursPage() {
             </Link>
           </div>
         </section>
+
+        <NewsletterBanner />
       </div>
     </div>
   );

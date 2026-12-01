@@ -20,7 +20,28 @@ export async function GET(req: Request) {
   }
 
   const orders = readOrders();
-  const members = getMembers().map((m) => {
+  const baseMembers = getMembers();
+  const seenEmails = new Set(baseMembers.map((m) => m.email.toLowerCase()));
+
+  // Inclure aussi les e-mails issus des commandes qui ne seraient pas encore dans members.json
+  const orderOnlyMembers: Member[] = [];
+  for (const o of orders) {
+    const em = (o.customer?.email || "").trim().toLowerCase();
+    if (em && !seenEmails.has(em)) {
+      seenEmails.add(em);
+      orderOnlyMembers.push({
+        id: `ord-${o.id}`,
+        firstName: o.customer.firstName || "Client",
+        lastName: o.customer.lastName || "",
+        email: em,
+        city: o.customer.city || "",
+        joinedAt: (o.createdAt || new Date().toISOString()).slice(0, 10),
+        newsletter: false,
+      });
+    }
+  }
+
+  const members = [...orderOnlyMembers, ...baseMembers].map((m) => {
     const mOrders = orders.filter((o) => o.customer.email.toLowerCase() === m.email.toLowerCase());
     return {
       ...m,

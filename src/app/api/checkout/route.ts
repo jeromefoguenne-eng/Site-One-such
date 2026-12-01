@@ -1,11 +1,29 @@
 import { NextResponse } from "next/server";
 import { addOrder } from "@/lib/ordersStore";
+import { getMembers, saveMembers } from "@/lib/store";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const apiKey = process.env.MOLLIE_API_KEY;
     const orderId = `OS-${Date.now().toString().slice(-6)}`;
+
+    const email = String(body.customer?.email || "").trim().toLowerCase();
+    if (email) {
+      const members = getMembers();
+      if (!members.some((m) => m.email.toLowerCase() === email)) {
+        members.unshift({
+          id: `mem-${Date.now()}`,
+          firstName: String(body.customer?.firstName || "Client"),
+          lastName: String(body.customer?.lastName || ""),
+          email,
+          city: String(body.customer?.city || "Liège"),
+          joinedAt: new Date().toISOString().slice(0, 10),
+          newsletter: false,
+        });
+        saveMembers(members);
+      }
+    }
 
     addOrder({
       id: orderId,

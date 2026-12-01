@@ -678,8 +678,42 @@ export default function AdminPage() {
 
       {/* ONGLET MEMBRES / CLIENTS */}
       {tab === "members" && (
-        <div className="bg-white border border-stone-200 rounded-xl overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+        <div className="space-y-4">
+          <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-onesuch-navy">
+                Base e-mails ({members.length} contacts · {members.filter((m) => m.newsletter).length} inscrits newsletter)
+              </p>
+              <p className="text-xs text-stone-500">
+                Regroupe automatiquement tous les inscrits à la newsletter et tous les clients ayant passé commande.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const csv = [
+                  "Prenom,Nom,Email,Ville,Newsletter,Commandes,TotalEUR",
+                  ...members.map(
+                    (m) =>
+                      `"${m.firstName}","${m.lastName}","${m.email}","${m.city}",${m.newsletter ? "Oui" : "Non"},${m.ordersCount},${m.totalSpent.toFixed(2)}`
+                  ),
+                ].join("\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "onesuch-contacts-emails.csv";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="bg-onesuch-navy text-white text-xs font-bold px-4 py-2 rounded-lg"
+            >
+              ⬇ Exporter les e-mails (CSV)
+            </button>
+          </div>
+
+          <div className="bg-white border border-stone-200 rounded-xl overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-onesuch-cream border-b border-stone-200 text-xs uppercase text-stone-600">
               <tr>
                 <th className="py-3 px-4">Membre</th>
@@ -703,6 +737,7 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

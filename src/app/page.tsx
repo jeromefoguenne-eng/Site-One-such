@@ -5,6 +5,7 @@ import { PRODUCTS } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { useLang } from "@/context/LangContext";
+import { NewsletterBanner } from "@/components/NewsletterBanner";
 
 const CREATOR_BADGES = [
   { name: "Leather Be", img: "/wp-content/uploads/2025/08/1-min-2-100x100.png", href: "/createurs" },
@@ -250,6 +251,11 @@ export default function HomePage() {
             ))}
           </div>
         </Reveal>
+      </section>
+
+      {/* Bandeau Newsletter */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+        <NewsletterBanner />
       </section>
     </div>
   );
