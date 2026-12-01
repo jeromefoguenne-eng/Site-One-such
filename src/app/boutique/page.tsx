@@ -283,90 +283,135 @@ function BoutiqueContent() {
             </button>
           </div>
         ) : category === "Vêtements" ? (
-          <div className="bg-[#FAF7F2] text-[#1D1B18] rounded-3xl px-5 py-10 sm:px-10 sm:py-16 space-y-14">
-            {/* Ouverture poétique (sans gros bouton ni encadré rigide) */}
+          <div className="bg-[#FAF7F2] text-[#1D1B18] rounded-3xl px-5 py-12 sm:px-12 sm:py-20 space-y-20 sm:space-y-28 overflow-hidden">
+            {/* Ouverture éditoriale */}
             <header className="max-w-2xl mx-auto text-center space-y-4 animate-fade-up">
               <p className="font-serif italic text-stone-500 text-sm sm:text-base">
-                Sur nos portants, chaque pièce raconte une histoire singulière
+                Matières vraies, coupes justes, pièces singulières
               </p>
               <h2 className="text-3xl sm:text-5xl font-serif font-normal tracking-tight text-onesuch-navy">
                 Le Vestiaire des Créateurs
               </h2>
               <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-                Certaines créations — notamment nos pièces <span className="italic font-serif text-stone-900">STRØM</span> — existent en séries confidentielles ou en exemplaires uniques qui ne passent jamais par l&apos;e-shop. Prenez le temps de flâner parmi ces silhouettes, et laissez-vous surprendre en boutique.
+                Des silhouettes pensées pour la vie réelle, entre coton biologique, mailles douces et séries confidentielles que l&apos;on ne retrouve pas toutes en ligne.
               </p>
             </header>
 
-            {/* Galerie artistique asymétrique + petits mots intercalés */}
+            {/* Composition éditoriale asymétrique harmonieuse (alternance de grands et petits formats + textes style & valeurs) */}
             {(() => {
-              const whispers = [
-                "« Chaque pièce est différente — certaines éditions STRØM ne vivent que sur nos portants, au Passage Lemonnier. »",
-                "« Toucher la maille, comparer les tombés, trouver la coupe juste : le plaisir du vêtement se vit d'abord en vrai. »",
-                "« D'autres coloris et pièces uniques vous attendent en boutique, hors catalogue en ligne. »",
+              const stories = [
+                {
+                  styleTitle: "L'allure sans effort",
+                  text: "Pour celles et ceux qui privilégient la coupe juste et le confort d'un coton biologique 220 GSM. Chez STRØM, chaque pièce est produite en petite série — et certains modèles uniques ne vivent que sur nos portants à Liège.",
+                },
+                {
+                  styleTitle: "La douceur des matières belges",
+                  text: "Mon Col d'Anvers imagine des mailles enveloppantes et des détails subtils pour un vestiaire lumineux, féminin et durable. Venez toucher les textures et comparer les teintes sous la verrière.",
+                },
+                {
+                  styleTitle: "Des pièces que l'on ne croise pas partout",
+                  text: "Parce que chaque visite en boutique réserve sa surprise : coloris exclusifs, fins de séries créateurs et coupes singulières vous attendent au Passage Lemonnier 36, hors catalogue en ligne.",
+                },
               ];
-              const chunks: typeof filtered[] = [];
-              for (let i = 0; i < filtered.length; i += 6) {
-                chunks.push(filtered.slice(i, i + 6));
+
+              const groups: typeof filtered[] = [];
+              for (let i = 0; i < filtered.length; i += 4) {
+                groups.push(filtered.slice(i, i + 4));
               }
 
-              return chunks.map((group, gIdx) => (
-                <div key={gIdx} className="space-y-12">
-                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 lg:gap-8 space-y-6 lg:space-y-8">
-                    {group.map((item, idx) => {
-                      const tall = (idx + gIdx) % 3 !== 1;
-                      return (
-                        <Link
-                          key={item.slug}
-                          href={`/produit/${item.slug}`}
-                          style={{ animationDelay: `${Math.min(idx, 8) * 90}ms` }}
-                          className={`lookbook-card-reveal break-inside-avoid block group ${
-                            idx % 2 === 1 ? "sm:pt-4" : ""
-                          }`}
-                        >
-                          <div
-                            className={`overflow-hidden rounded-2xl bg-stone-200/70 shadow-sm group-hover:shadow-xl transition-all duration-500 ${
-                              tall ? "aspect-[3/4]" : "aspect-[4/5]"
-                            }`}
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={item.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
-                              alt={item.title}
-                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
-                            />
-                          </div>
-                          <div className="pt-3 px-1 flex items-baseline justify-between gap-3">
-                            <div>
-                              <h3 className="font-serif text-lg text-stone-900 group-hover:text-onesuch-navy transition-colors">
-                                {item.title}
-                              </h3>
-                              <p className="text-xs italic font-serif text-stone-500">{item.brand}</p>
-                            </div>
-                            <span className="text-[11px] font-serif italic text-stone-400 group-hover:text-onesuch-navy transition-colors shrink-0">
-                              voir →
-                            </span>
-                          </div>
-                        </Link>
-                      );
-                    })}
+              const renderPhoto = (
+                item: (typeof filtered)[number],
+                aspectClass: string,
+                extraClass = "",
+                delay = 0
+              ) => (
+                <Link
+                  key={item.slug}
+                  href={`/produit/${item.slug}`}
+                  style={{ animationDelay: `${delay}ms` }}
+                  className={`lookbook-card-reveal block group ${extraClass}`}
+                >
+                  <div className={`overflow-hidden rounded-xl bg-stone-200/70 shadow-sm group-hover:shadow-xl transition-all duration-700 ${aspectClass}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+                    />
                   </div>
-
-                  {/* Petit mot manuscrit / éditorial entre deux séries de photos */}
-                  {gIdx < chunks.length - 1 && (
-                    <div className="max-w-xl mx-auto text-center py-6 border-y border-stone-300/60">
-                      <p className="font-serif italic text-lg sm:text-xl text-onesuch-navy/90 leading-relaxed">
-                        {whispers[gIdx % whispers.length]}
-                      </p>
-                      <Link
-                        href="/notre-boutique"
-                        className="inline-block mt-2 text-xs font-serif italic text-stone-500 hover:text-onesuch-navy underline underline-offset-4"
-                      >
-                        Passage Lemonnier 36, Liège
-                      </Link>
+                  <div className="pt-2.5 flex items-baseline justify-between gap-2">
+                    <div>
+                      <h3 className="font-serif text-base sm:text-lg text-stone-900 group-hover:text-onesuch-navy transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs italic font-serif text-stone-500">{item.brand}</p>
                     </div>
-                  )}
-                </div>
-              ));
+                    <span className="text-[11px] font-serif italic text-stone-400 group-hover:text-onesuch-navy transition-colors shrink-0">
+                      découvrir →
+                    </span>
+                  </div>
+                </Link>
+              );
+
+              return groups.map((g, gIdx) => {
+                const story = stories[gIdx % stories.length];
+                const isEven = gIdx % 2 === 0;
+
+                return (
+                  <div key={gIdx} className="space-y-16 sm:space-y-24">
+                    {/* Rangée asymétrique 1 : grande photo + texte style/valeurs + petite photo décalée */}
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
+                      {isEven ? (
+                        <>
+                          <div className="md:col-span-6">
+                            {g[0] && renderPhoto(g[0], "aspect-[3/4]", "", 0)}
+                          </div>
+                          <div className="md:col-span-5 md:col-start-8 space-y-10 md:pt-12">
+                            <div className="space-y-3 border-l border-stone-300 pl-5">
+                              <p className="font-serif italic text-xl sm:text-2xl text-onesuch-navy">
+                                {story.styleTitle}
+                              </p>
+                              <p className="text-sm text-stone-600 leading-relaxed">{story.text}</p>
+                              <Link
+                                href="/notre-boutique"
+                                className="inline-block pt-1 text-xs font-serif italic text-stone-500 hover:text-onesuch-navy underline underline-offset-4"
+                              >
+                                À essayer au Passage Lemonnier 36
+                              </Link>
+                            </div>
+                            {g[1] && renderPhoto(g[1], "aspect-[4/5]", "w-4/5 ml-auto", 120)}
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="md:col-span-4 md:pt-16 space-y-8">
+                            {g[0] && renderPhoto(g[0], "aspect-[4/5]", "w-5/6", 0)}
+                            <div className="space-y-2.5 pr-4">
+                              <p className="font-serif italic text-xl text-onesuch-navy">{story.styleTitle}</p>
+                              <p className="text-sm text-stone-600 leading-relaxed">{story.text}</p>
+                            </div>
+                          </div>
+                          <div className="md:col-span-7 md:col-start-6">
+                            {g[1] && renderPhoto(g[1], "aspect-[3/4]", "", 140)}
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Rangée asymétrique 2 (si 3e et 4e photos présentes) : décalage inverse sans alignement strict */}
+                    {(g[2] || g[3]) && (
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                        <div className="md:col-span-4 md:col-start-2 md:pt-10">
+                          {g[2] && renderPhoto(g[2], "aspect-square", "", 80)}
+                        </div>
+                        <div className="md:col-span-5 md:col-start-7 md:-mt-6">
+                          {g[3] && renderPhoto(g[3], "aspect-[4/5]", "", 180)}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              });
             })()}
           </div>
         ) : (
