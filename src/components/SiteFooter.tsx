@@ -40,7 +40,8 @@ export function SiteFooter() {
           <h4 className="text-white font-semibold mb-3">One Such</h4>
           <ul className="space-y-2 text-sm">
             <li><Link href="/boutique" className="hover:text-onesuch-gold transition">{t.navShop}</Link></li>
-            <li><Link href="/boutique?category=V%C3%AAtements" className="hover:text-onesuch-gold transition">Vêtements (Carnet de Style)</Link></li>
+            <li><Link href="/createurs" className="hover:text-onesuch-gold transition">{t.navCreators}</Link></li>
+            <li><Link href="/a-propos" className="hover:text-onesuch-gold transition">{lang === "fr" ? "À propos" : "About"}</Link></li>
             <li><Link href="/evenements" className="hover:text-onesuch-gold transition">{t.navEvents}</Link></li>
             <li><Link href="/blog" className="hover:text-onesuch-gold transition">{t.navBlog}</Link></li>
             <li><Link href="/mon-compte" className="hover:text-onesuch-gold transition">{t.navAccount}</Link></li>
