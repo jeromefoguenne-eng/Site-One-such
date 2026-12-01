@@ -283,72 +283,91 @@ function BoutiqueContent() {
             </button>
           </div>
         ) : category === "Vêtements" ? (
-          <div className="bg-[#F6F3EC] text-[#1B1E23] rounded-2xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <aside className="md:col-span-5 md:sticky md:top-28 space-y-5 animate-fade-up">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.3em] text-onesuch-navy">
-                Carnet de Style · Liège
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-serif leading-tight">
-                Vêtements &amp; Créateurs Belges
+          <div className="bg-[#FAF7F2] text-[#1D1B18] rounded-3xl px-5 py-10 sm:px-10 sm:py-16 space-y-14">
+            {/* Ouverture poétique (sans gros bouton ni encadré rigide) */}
+            <header className="max-w-2xl mx-auto text-center space-y-4 animate-fade-up">
+              <p className="font-serif italic text-stone-500 text-sm sm:text-base">
+                Sur nos portants, chaque pièce raconte une histoire singulière
+              </p>
+              <h2 className="text-3xl sm:text-5xl font-serif font-normal tracking-tight text-onesuch-navy">
+                Le Vestiaire des Créateurs
               </h2>
               <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-                Pièces textiles sélectionnées (STRØM, Mon Col d&apos;Anvers, Nuoceans…) à découvrir et essayer directement au Passage Lemonnier 36 à Liège.
+                Certaines créations — notamment nos pièces <span className="italic font-serif text-stone-900">STRØM</span> — existent en séries confidentielles ou en exemplaires uniques qui ne passent jamais par l&apos;e-shop. Prenez le temps de flâner parmi ces silhouettes, et laissez-vous surprendre en boutique.
               </p>
-              <div className="rounded-xl overflow-hidden border border-stone-300 aspect-[4/3]">
-                <img
-                  src="/wp-content/uploads/2025/05/Onesuch_val15-1024x682.jpg"
-                  alt="Boutique One Such Passage Lemonnier"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <Link
-                href="/notre-boutique"
-                className="inline-block bg-onesuch-navy text-white text-xs font-bold uppercase tracking-widest px-6 py-3 rounded-lg"
-              >
-                Venir essayer au Passage Lemonnier 36
-              </Link>
-            </aside>
+            </header>
 
-            <div className="md:col-span-7 space-y-8">
-              {filtered.map((item, idx) => (
-                <article
-                  key={item.slug}
-                  style={{ animationDelay: `${Math.min(idx, 10) * 85}ms` }}
-                  className="lookbook-card-reveal bg-white border border-stone-200 rounded-xl overflow-hidden shadow-sm group"
-                >
-                  <div className="aspect-[4/5] max-h-[520px] w-full overflow-hidden bg-stone-100">
-                    <img
-                      src={item.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+            {/* Galerie artistique asymétrique + petits mots intercalés */}
+            {(() => {
+              const whispers = [
+                "« Chaque pièce est différente — certaines éditions STRØM ne vivent que sur nos portants, au Passage Lemonnier. »",
+                "« Toucher la maille, comparer les tombés, trouver la coupe juste : le plaisir du vêtement se vit d'abord en vrai. »",
+                "« D'autres coloris et pièces uniques vous attendent en boutique, hors catalogue en ligne. »",
+              ];
+              const chunks: typeof filtered[] = [];
+              for (let i = 0; i < filtered.length; i += 6) {
+                chunks.push(filtered.slice(i, i + 6));
+              }
+
+              return chunks.map((group, gIdx) => (
+                <div key={gIdx} className="space-y-12">
+                  <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 lg:gap-8 space-y-6 lg:space-y-8">
+                    {group.map((item, idx) => {
+                      const tall = (idx + gIdx) % 3 !== 1;
+                      return (
+                        <Link
+                          key={item.slug}
+                          href={`/produit/${item.slug}`}
+                          style={{ animationDelay: `${Math.min(idx, 8) * 90}ms` }}
+                          className={`lookbook-card-reveal break-inside-avoid block group ${
+                            idx % 2 === 1 ? "sm:pt-4" : ""
+                          }`}
+                        >
+                          <div
+                            className={`overflow-hidden rounded-2xl bg-stone-200/70 shadow-sm group-hover:shadow-xl transition-all duration-500 ${
+                              tall ? "aspect-[3/4]" : "aspect-[4/5]"
+                            }`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
+                              alt={item.title}
+                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+                            />
+                          </div>
+                          <div className="pt-3 px-1 flex items-baseline justify-between gap-3">
+                            <div>
+                              <h3 className="font-serif text-lg text-stone-900 group-hover:text-onesuch-navy transition-colors">
+                                {item.title}
+                              </h3>
+                              <p className="text-xs italic font-serif text-stone-500">{item.brand}</p>
+                            </div>
+                            <span className="text-[11px] font-serif italic text-stone-400 group-hover:text-onesuch-navy transition-colors shrink-0">
+                              voir →
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
-                  <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-stone-400">
-                        {String(idx + 1).padStart(2, "0")} · {item.brand}
-                      </span>
-                      <h3 className="text-xl font-serif mt-0.5">{item.title}</h3>
-                      <p className="text-xs text-stone-600 mt-1 line-clamp-2">{item.description}</p>
-                    </div>
-                    <div className="flex gap-2 shrink-0">
+
+                  {/* Petit mot manuscrit / éditorial entre deux séries de photos */}
+                  {gIdx < chunks.length - 1 && (
+                    <div className="max-w-xl mx-auto text-center py-6 border-y border-stone-300/60">
+                      <p className="font-serif italic text-lg sm:text-xl text-onesuch-navy/90 leading-relaxed">
+                        {whispers[gIdx % whispers.length]}
+                      </p>
                       <Link
                         href="/notre-boutique"
-                        className="border border-onesuch-navy text-onesuch-navy hover:bg-onesuch-navy hover:text-white transition text-xs font-bold px-4 py-2 rounded-lg"
+                        className="inline-block mt-2 text-xs font-serif italic text-stone-500 hover:text-onesuch-navy underline underline-offset-4"
                       >
-                        En boutique
-                      </Link>
-                      <Link
-                        href={`/produit/${item.slug}`}
-                        className="bg-onesuch-navy text-white hover:bg-onesuch-navyDark transition text-xs font-bold px-4 py-2 rounded-lg"
-                      >
-                        Fiche &amp; tailles
+                        Passage Lemonnier 36, Liège
                       </Link>
                     </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+                  )}
+                </div>
+              ));
+            })()}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
