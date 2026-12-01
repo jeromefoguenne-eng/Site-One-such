@@ -105,10 +105,11 @@ function EditorialCarousel({
         ref={railRef}
         className="flex gap-4 sm:gap-5 overflow-x-auto pb-4 snap-x snap-mandatory"
       >
-        {items.map((item) => (
+        {items.map((item, idx) => (
           <article
             key={item.slug}
-            className="snap-start shrink-0 w-[68vw] sm:w-[235px] lg:w-[255px] group bg-[#F5F5F5] hover:bg-[#ECECEC] transition flex flex-col"
+            style={{ animationDelay: `${Math.min(idx, 10) * 80}ms` }}
+            className="lookbook-card-reveal snap-start shrink-0 w-[68vw] sm:w-[235px] lg:w-[255px] group bg-[#F5F5F5] hover:bg-[#ECECEC] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 flex flex-col"
           >
             <div className="relative aspect-[3/4] overflow-hidden bg-[#F5F5F5]">
               {item.gallery[0] && (

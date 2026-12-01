@@ -44,12 +44,6 @@ export default function HomePage() {
               >
                 {t.heroCtaShop}
               </Link>
-              <Link
-                href="/lookbook"
-                className="border border-stone-300 bg-onesuch-cream hover:bg-stone-100 active:scale-95 text-stone-800 font-semibold px-6 py-3 rounded-lg transition-all"
-              >
-                {t.heroCtaLookbook}
-              </Link>
             </div>
           </div>
 
