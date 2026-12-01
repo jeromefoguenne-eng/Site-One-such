@@ -409,8 +409,8 @@ export default function AdminPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 bg-white border border-stone-200 rounded-xl overflow-hidden">
-              <table className="w-full text-left text-sm">
+            <div className="lg:col-span-7 bg-white border border-stone-200 rounded-xl overflow-x-auto">
+              <table className="w-full min-w-[540px] text-left text-sm">
                 <thead className="bg-onesuch-cream border-b border-stone-200 text-xs uppercase text-stone-600">
                   <tr>
                     <th className="py-3 px-4">Commande</th>

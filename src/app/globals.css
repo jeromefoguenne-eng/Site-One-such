@@ -4,12 +4,14 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   background-color: #FAF9F6;
   color: #14181F;
   overflow-x: hidden;
+  width: 100%;
 }
 
 @keyframes fadeUp {

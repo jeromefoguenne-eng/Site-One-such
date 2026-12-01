@@ -436,11 +436,11 @@ function BoutiqueContent() {
                             <>
                               {/* Très grande photo à gauche */}
                               <div className="md:col-span-7">
-                                {pair[0] && renderLargePhoto(pair[0], "aspect-[3/4] min-h-[420px] sm:min-h-[540px]", "", 0)}
+                                {pair[0] && renderLargePhoto(pair[0], "aspect-[3/4] md:min-h-[480px] lg:min-h-[540px]", "", 0)}
                               </div>
 
                               {/* Petit mot chaleureux + 2e grande photo décalée à droite */}
-                              <div className="md:col-span-5 space-y-10">
+                              <div className="md:col-span-5 space-y-8 md:space-y-10">
                                 <div className="border-l-2 border-onesuch-gold pl-5 py-1 space-y-2">
                                   <p className="font-serif italic text-xl sm:text-2xl text-onesuch-navy">{w.heading}</p>
                                   <p className="text-sm text-stone-600 leading-relaxed">{w.body}</p>
@@ -451,14 +451,14 @@ function BoutiqueContent() {
                                     Passage Lemonnier 36, Liège
                                   </Link>
                                 </div>
-                                {pair[1] && renderLargePhoto(pair[1], "aspect-[4/5] min-h-[360px]", "md:w-11/12 ml-auto", 120)}
+                                {pair[1] && renderLargePhoto(pair[1], "aspect-[4/5] md:min-h-[340px]", "md:w-11/12 ml-auto", 120)}
                               </div>
                             </>
                           ) : (
                             <>
                               {/* Petit mot à gauche + 2e photo grande + très grande photo à droite */}
-                              <div className="md:col-span-5 space-y-10 md:pt-8">
-                                {pair[0] && renderLargePhoto(pair[0], "aspect-[4/5] min-h-[360px]", "md:w-11/12", 0)}
+                              <div className="md:col-span-5 space-y-8 md:space-y-10 md:pt-8">
+                                {pair[0] && renderLargePhoto(pair[0], "aspect-[4/5] md:min-h-[340px]", "md:w-11/12", 0)}
                                 <div className="border-l-2 border-stone-300 pl-5 py-1 space-y-2">
                                   <p className="font-serif italic text-xl text-onesuch-navy">{w.heading}</p>
                                   <p className="text-sm text-stone-600 leading-relaxed">{w.body}</p>
@@ -472,7 +472,7 @@ function BoutiqueContent() {
                               </div>
 
                               <div className="md:col-span-7">
-                                {pair[1] && renderLargePhoto(pair[1], "aspect-[3/4] min-h-[420px] sm:min-h-[540px]", "", 140)}
+                                {pair[1] && renderLargePhoto(pair[1], "aspect-[3/4] md:min-h-[480px] lg:min-h-[540px]", "", 140)}
                               </div>
                             </>
                           )}
