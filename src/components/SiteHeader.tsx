@@ -27,7 +27,6 @@ export function SiteHeader() {
   const navItems = [
     { href: "/boutique", label: t.navShop },
     { href: "/createurs", label: t.navCreators },
-    { href: "/notre-boutique", label: lang === "fr" ? "Boutique Liège" : "Liège Store" },
     { href: "/evenements", label: t.navEvents },
     { href: "/blog", label: t.navBlog },
     { href: "/a-propos", label: lang === "fr" ? "À propos" : "About" },
