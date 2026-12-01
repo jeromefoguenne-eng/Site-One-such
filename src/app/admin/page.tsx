@@ -61,6 +61,7 @@ export default function AdminPage() {
 
   // Blog + Newsletter
   const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [postDraft, setPostDraft] = useState({
     titleFr: "",
     titleEn: "",
@@ -635,6 +636,32 @@ export default function AdminPage() {
           </form>
 
           <div className="lg:col-span-7 space-y-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-onesuch-navy">Synchronisation automatique Facebook → Blog</p>
+                <p className="text-[11px] text-stone-600">
+                  Importe textes, photos et vidéos de la page Facebook (Meta Graph API + Cron Vercel /6h).
+                </p>
+                {syncMsg && <p className="text-xs font-semibold text-onesuch-navy mt-1">{syncMsg}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!authedPwd) return;
+                  setSyncMsg("Synchronisation en cours...");
+                  const r = await fetch("/api/sync-facebook", { headers: { "x-admin-password": authedPwd } });
+                  const d = await r.json();
+                  if (!r.ok) setSyncMsg(d.error || "Erreur de synchronisation.");
+                  else {
+                    setSyncMsg(`${d.added} nouvelle(s) publication(s) importée(s) !`);
+                    loadAll(authedPwd);
+                  }
+                }}
+                className="bg-onesuch-navy text-white text-xs font-bold px-3.5 py-2 rounded-lg shrink-0"
+              >
+                ↻ Synchroniser Facebook
+              </button>
+            </div>
             {posts.map((post) => (
               <div key={post.id} className="bg-white border border-stone-200 rounded-xl p-5">
                 <div className="flex justify-between text-xs text-stone-500 mb-1">

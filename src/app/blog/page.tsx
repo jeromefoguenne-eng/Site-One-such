@@ -121,9 +121,16 @@ export default function BlogPage() {
               <p className="text-sm text-stone-600 font-medium">
                 {lang === "fr" ? post.excerptFr : post.excerptEn}
               </p>
-              <p className="text-sm text-stone-700 leading-relaxed pt-2 border-t border-stone-100">
+              <p className="text-sm text-stone-700 leading-relaxed pt-2 border-t border-stone-100 whitespace-pre-line">
                 {lang === "fr" ? post.contentFr : post.contentEn}
               </p>
+              {post.gallery && post.gallery.length > 1 && (
+                <div className="grid grid-cols-3 gap-2 pt-2">
+                  {post.gallery.slice(0, 3).map((img, i) => (
+                    <img key={i} src={img} alt="" className="w-full h-20 object-cover rounded-lg border border-stone-200" />
+                  ))}
+                </div>
+              )}
             </div>
           </article>
         ))}
