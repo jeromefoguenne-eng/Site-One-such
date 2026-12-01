@@ -55,6 +55,26 @@ export default function CreateursPage() {
             );
           })}
         </div>
+
+        {/* Bloc "Tu es créateur.trice ?" -> "Je postule" identique à onesuch.be */}
+        <section className="bg-onesuch-navy text-white rounded-2xl p-8 sm:p-12 text-center space-y-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold">
+            {lang === "fr" ? "Tu es créateur.trice ?" : "Are you a creator?"}
+          </h2>
+          <p className="text-stone-200 text-sm sm:text-base max-w-2xl mx-auto">
+            {lang === "fr"
+              ? "Tu proposes des pièces uniques par leur design et tu voudrais rejoindre la plateforme ?"
+              : "Do you design unique pieces and would like to join the platform?"}
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/inscription-createurs"
+              className="inline-block bg-onesuch-gold hover:brightness-95 text-stone-900 font-bold text-sm px-7 py-3 rounded-lg transition"
+            >
+              {lang === "fr" ? "Je postule" : "Apply now"}
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );
