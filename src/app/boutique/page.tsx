@@ -283,8 +283,8 @@ function BoutiqueContent() {
             </button>
           </div>
         ) : category === "Vêtements" ? (
-          <div className="bg-[#F6F3EC] text-[#1B1E23] rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-5 animate-fade-up">
+          <div className="bg-[#F6F3EC] text-[#1B1E23] rounded-2xl p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <aside className="md:col-span-5 md:sticky md:top-28 space-y-5 animate-fade-up">
               <span className="inline-block text-[11px] font-bold uppercase tracking-[0.3em] text-onesuch-navy">
                 Carnet de Style · Liège
               </span>
@@ -309,7 +309,7 @@ function BoutiqueContent() {
               </Link>
             </aside>
 
-            <div className="lg:col-span-7 space-y-8">
+            <div className="md:col-span-7 space-y-8">
               {filtered.map((item, idx) => (
                 <article
                   key={item.slug}
