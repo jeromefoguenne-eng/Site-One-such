@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CATEGORIES, CREATORS, PRODUCTS } from "@/data/products";
@@ -17,6 +17,13 @@ function BoutiqueContent() {
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState("featured");
   const [onlySocks, setOnlySocks] = useState(false);
+
+  useEffect(() => {
+    setCategory(params.get("category") || "all");
+    setCreator(params.get("creator") || "all");
+    setQuery(params.get("q") || "");
+    setOnlySocks(false);
+  }, [params]);
 
   const railRef = useRef<HTMLDivElement>(null);
 
@@ -319,17 +326,25 @@ function BoutiqueContent() {
                   <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-stone-400">
-                        {item.brand}
+                        {String(idx + 1).padStart(2, "0")} · {item.brand}
                       </span>
                       <h3 className="text-xl font-serif mt-0.5">{item.title}</h3>
                       <p className="text-xs text-stone-600 mt-1 line-clamp-2">{item.description}</p>
                     </div>
-                    <Link
-                      href={`/produit/${item.slug}`}
-                      className="shrink-0 border border-onesuch-navy text-onesuch-navy hover:bg-onesuch-navy hover:text-white transition text-xs font-bold px-4 py-2 rounded-lg"
-                    >
-                      Fiche &amp; tailles
-                    </Link>
+                    <div className="flex gap-2 shrink-0">
+                      <Link
+                        href="/notre-boutique"
+                        className="border border-onesuch-navy text-onesuch-navy hover:bg-onesuch-navy hover:text-white transition text-xs font-bold px-4 py-2 rounded-lg"
+                      >
+                        En boutique
+                      </Link>
+                      <Link
+                        href={`/produit/${item.slug}`}
+                        className="bg-onesuch-navy text-white hover:bg-onesuch-navyDark transition text-xs font-bold px-4 py-2 rounded-lg"
+                      >
+                        Fiche &amp; tailles
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}

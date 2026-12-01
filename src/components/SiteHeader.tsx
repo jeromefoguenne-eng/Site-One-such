@@ -48,6 +48,9 @@ export function SiteHeader() {
         <nav className="hidden xl:flex items-center gap-5 text-sm font-semibold text-stone-700">
           <Link href="/notre-boutique" className="hover:text-onesuch-navy transition">{t.navStore}</Link>
           <Link href="/boutique" className="hover:text-onesuch-navy transition">{t.navShop}</Link>
+          <Link href="/boutique?category=V%C3%AAtements" className="hover:text-onesuch-navy transition">
+            {lang === "fr" ? "Vêtements" : "Apparel"}
+          </Link>
           <Link href="/evenements" className="hover:text-onesuch-navy transition">{t.navEvents}</Link>
           <Link href="/blog" className="hover:text-onesuch-navy transition">{t.navBlog}</Link>
           <Link href="/mon-compte" className="hover:text-onesuch-navy transition">{t.navAccount}</Link>
