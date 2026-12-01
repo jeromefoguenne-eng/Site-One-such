@@ -92,41 +92,110 @@ export default function HomePage() {
         </Reveal>
       </section>
 
-      {/* Lookbook Nouveautés Textiles sur l'accueil */}
-      <section className="bg-white py-12 border-b border-stone-200">
+      {/* Lookbook Éditorial Dynamique sur l'accueil */}
+      <section className="bg-[#FAF7F2] py-14 sm:py-20 border-b border-stone-200 overflow-hidden">
         <Reveal className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-onesuch-gold">Lookbook</span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-onesuch-navy">{t.lookbookSectionTitle}</h2>
-              <p className="text-sm text-stone-600 mt-1">{t.lookbookSectionSub}</p>
+              <h2 className="text-3xl sm:text-5xl font-serif italic text-onesuch-navy leading-none">
+                {t.lookbookSectionTitle}
+              </h2>
+              <p className="text-sm sm:text-base text-stone-600 mt-2 max-w-xl">{t.lookbookSectionSub}</p>
             </div>
-            <Link href="/boutique?category=V%C3%AAtements" className="text-sm font-bold text-onesuch-navy hover:underline">
-              {lang === "fr" ? "Explorer les vêtements →" : "Explore apparel →"}
+            <Link
+              href="/boutique?category=V%C3%AAtements"
+              className="text-xs font-bold uppercase tracking-widest text-onesuch-navy border-b-2 border-onesuch-gold pb-1 hover:text-onesuch-navyDark transition"
+            >
+              {lang === "fr" ? "Explorer la collection →" : "Explore collection →"}
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {lookbookNew.map((item) => (
+          {/* Composition asymétrique dynamique (sans grille rigide) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            {/* Grande pièce maîtresse à gauche */}
+            {lookbookNew[0] && (
               <Link
-                key={item.slug}
-                href="/boutique?category=V%C3%AAtements"
-                className="group relative rounded-2xl overflow-hidden aspect-[3/4] bg-stone-100 border border-stone-200"
+                href={`/produit/${lookbookNew[0].slug}`}
+                className="lg:col-span-6 group relative rounded-2xl overflow-hidden min-h-[420px] lg:min-h-[560px] bg-stone-200 shadow-md lookbook-card-reveal"
               >
                 <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  src={lookbookNew[0].image}
+                  alt={lookbookNew[0].title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 text-white">
-                  <span className="text-[11px] font-bold uppercase text-onesuch-gold">{item.brand}</span>
-                  <p className="font-bold text-sm">{item.title}</p>
-                  <span className="text-[11px] opacity-90">
-                    {lang === "fr" ? "À découvrir en boutique" : "Available in Liège store"}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
+                  <span className="inline-block bg-onesuch-gold text-stone-900 text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded">
+                    {lookbookNew[0].brand}
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-serif leading-tight">{lookbookNew[0].title}</h3>
+                  <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest group-hover:translate-x-1 transition-transform">
+                    {lang === "fr" ? "Découvrir & commander →" : "Discover & shop →"}
                   </span>
                 </div>
               </Link>
-            ))}
+            )}
+
+            {/* Colonne droite décalée avec jeu typographique + 2 visuels vivants */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {lookbookNew[1] && (
+                  <Link
+                    href={`/produit/${lookbookNew[1].slug}`}
+                    style={{ animationDelay: "120ms" }}
+                    className="lookbook-card-reveal group relative rounded-2xl overflow-hidden aspect-[3/4] bg-stone-200 shadow-sm hover:-translate-y-1.5 transition-all duration-300"
+                  >
+                    <img
+                      src={lookbookNew[1].image}
+                      alt={lookbookNew[1].title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-4 text-white">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-onesuch-gold">{lookbookNew[1].brand}</p>
+                      <p className="font-serif text-lg leading-snug">{lookbookNew[1].title}</p>
+                    </div>
+                  </Link>
+                )}
+
+                {lookbookNew[2] && (
+                  <Link
+                    href={`/produit/${lookbookNew[2].slug}`}
+                    style={{ animationDelay: "220ms" }}
+                    className="lookbook-card-reveal sm:mt-8 group relative rounded-2xl overflow-hidden aspect-[3/4] bg-stone-200 shadow-sm hover:-translate-y-1.5 transition-all duration-300"
+                  >
+                    <img
+                      src={lookbookNew[2].image}
+                      alt={lookbookNew[2].title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-4 text-white">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-onesuch-gold">{lookbookNew[2].brand}</p>
+                      <p className="font-serif text-lg leading-snug">{lookbookNew[2].title}</p>
+                    </div>
+                  </Link>
+                )}
+              </div>
+
+              {/* Bloc éditorial incitant à l'achat / visite */}
+              <div className="bg-onesuch-navy text-white rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                <div>
+                  <p className="font-serif italic text-xl sm:text-2xl text-onesuch-gold">
+                    {lang === "fr" ? "Créateurs belges, pièces choisies." : "Belgian creators, curated pieces."}
+                  </p>
+                  <p className="text-xs sm:text-sm text-stone-200 mt-1">
+                    {lang === "fr"
+                      ? "Commandez en ligne ou essayez au Passage Lemonnier 36 à Liège."
+                      : "Shop online or try on at Passage Lemonnier 36, Liège."}
+                  </p>
+                </div>
+                <Link
+                  href="/boutique"
+                  className="shrink-0 bg-onesuch-gold text-stone-900 font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-lg hover:brightness-95 transition text-center"
+                >
+                  {lang === "fr" ? "Accéder à l'E-shop" : "Shop now"}
+                </Link>
+              </div>
+            </div>
           </div>
         </Reveal>
       </section>
