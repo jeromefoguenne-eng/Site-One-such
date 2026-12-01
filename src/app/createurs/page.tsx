@@ -6,7 +6,7 @@ import { useLang } from "@/context/LangContext";
 const CREATORS_LIST = [
   {
     name: "GOEGEZEGD",
-    shopBrand: "GOEGEZEGD",
+    shopBrand: "all",
     image: "/wp-content/uploads/2025/09/imgi_3_gg006-min-768x402.png",
     desc: "Chaussettes et accessoires belges pleins d'humour et de caractère.",
   },
@@ -139,21 +139,23 @@ export default function CreateursPage() {
                 key={c.name}
                 className="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-lg transition-all group"
               >
-                <div className="aspect-[4/3] bg-stone-100 overflow-hidden">
+                <Link href={href} className="aspect-[4/3] bg-stone-100 overflow-hidden block">
                   <img
                     src={c.image}
                     alt={c.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                </div>
+                </Link>
                 <div className="p-6 flex-1 flex flex-col justify-between gap-4">
                   <div>
-                    <h2 className="text-xl font-bold text-onesuch-navy">{c.name}</h2>
+                    <Link href={href} className="hover:underline">
+                      <h2 className="text-xl font-bold text-onesuch-navy">{c.name}</h2>
+                    </Link>
                     <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">{c.desc}</p>
                   </div>
                   <Link
                     href={href}
-                    className="text-xs font-bold uppercase tracking-wider text-onesuch-navy hover:underline"
+                    className="inline-flex items-center self-start px-3.5 py-2 rounded-lg bg-onesuch-cream hover:bg-onesuch-gold text-xs font-bold uppercase tracking-wider text-onesuch-navy transition"
                   >
                     {lang === "fr" ? "Voir la sélection →" : "View selection →"}
                   </Link>
