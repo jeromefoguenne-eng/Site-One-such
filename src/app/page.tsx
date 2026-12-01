@@ -7,15 +7,15 @@ import { Reveal } from "@/components/Reveal";
 import { useLang } from "@/context/LangContext";
 
 const CREATOR_BADGES = [
-  { name: "Zusti Bijoux", img: "/wp-content/uploads/2025/08/1-min-2-100x100.png" },
-  { name: "Leather Be", img: "/wp-content/uploads/2025/08/2-min-2-100x100.png" },
-  { name: "Mon Col Anvers", img: "/wp-content/uploads/2025/08/3-min-2-100x100.png" },
-  { name: "Tellmee", img: "/wp-content/uploads/2025/08/4-min-2-100x100.png" },
-  { name: "STRØM", img: "/wp-content/uploads/2025/08/5-min-2-100x100.png" },
-  { name: "Folies à Trois", img: "/wp-content/uploads/2025/08/6-min-2-100x100.png" },
-  { name: "Nuoceans", img: "/wp-content/uploads/2025/08/7-min-2-100x100.png" },
-  { name: "Tiroir De Lou", img: "/wp-content/uploads/2025/08/8-min-2-100x100.png" },
-  { name: "Maison Kaori", img: "/wp-content/uploads/2025/08/9-min-2-100x100.png" },
+  { name: "Leather Be", img: "/wp-content/uploads/2025/08/1-min-2-100x100.png", href: "/createurs" },
+  { name: "Mon Col d'Anvers", img: "/wp-content/uploads/2025/08/2-min-2-100x100.png", href: "/boutique?creator=Mon%20Col%20d%27Anvers" },
+  { name: "Terrae", img: "/wp-content/uploads/2025/08/3-min-2-100x100.png", href: "/createurs" },
+  { name: "Zusti Bijoux", img: "/wp-content/uploads/2025/08/4-min-2-100x100.png", href: "/boutique?creator=Zusti%20Bijoux" },
+  { name: "Nuoceans", img: "/wp-content/uploads/2025/08/5-min-2-100x100.png", href: "/boutique?creator=Nuoceans" },
+  { name: "Monty's Accessories", img: "/wp-content/uploads/2025/08/6-min-2-100x100.png", href: "/boutique?creator=Monty%27s%20Accessories" },
+  { name: "Jangka", img: "/wp-content/uploads/2025/08/7-min-2-100x100.png", href: "/createurs" },
+  { name: "Maison Kaori", img: "/wp-content/uploads/2025/08/8-min-2-100x100.png", href: "/boutique?creator=Maison%20Kaori" },
+  { name: "Formy", img: "/wp-content/uploads/2025/08/9-min-2-100x100.png", href: "/boutique?creator=Formy" },
 ];
 
 export default function HomePage() {
@@ -75,7 +75,7 @@ export default function HomePage() {
             {CREATOR_BADGES.map((c) => (
               <Link
                 key={c.name}
-                href={`/boutique?creator=${encodeURIComponent(c.name)}`}
+                href={c.href}
                 className="flex flex-col items-center gap-2 group w-20 sm:w-24 hover:-translate-y-1 transition-transform duration-200"
               >
                 <img
