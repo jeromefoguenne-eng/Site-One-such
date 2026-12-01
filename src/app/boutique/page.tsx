@@ -85,12 +85,16 @@ function BoutiqueContent() {
                   >
                     Tout le catalogue ({PRODUCTS.length})
                   </a>
-                  <Link
-                    href="/lookbook"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory("Vêtements");
+                      document.getElementById("catalogue-complet")?.scrollIntoView({ behavior: "smooth" });
+                    }}
                     className="text-xs font-bold uppercase tracking-widest text-black underline underline-offset-4 hover:text-stone-500 transition"
                   >
-                    Lookbook Vêtements
-                  </Link>
+                    Vêtements · Carnet de Style
+                  </button>
                 </div>
               </div>
 
@@ -280,52 +284,7 @@ function BoutiqueContent() {
           </div>
         </div>
 
-        {/* Bandeau Lookbooks Vêtements (STRØM & Mon Col d'Anvers) */}
-        {category === "Vêtements" && (
-          <div className="mb-8 grid md:grid-cols-2 gap-5">
-            <Link
-              href="/lookbook/strom"
-              className="group relative overflow-hidden bg-[#11151C] text-white p-7 sm:p-8 flex flex-col justify-between min-h-[180px]"
-            >
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-onesuch-gold">
-                  Lookbook Vêtements · 14 silhouettes
-                </span>
-                <h3 className="text-2xl font-extrabold uppercase tracking-tight mt-1">
-                  Lookbook STRØM
-                </h3>
-                <p className="text-xs text-stone-300 mt-1.5 max-w-md">
-                  Coton biologique 220 GSM, sweaters backprint et t-shirts graphiques dessinés à Anvers.
-                </p>
-              </div>
-              <span className="text-xs font-bold uppercase tracking-widest underline underline-offset-4 pt-4 group-hover:text-onesuch-gold transition">
-                Ouvrir le Lookbook STRØM →
-              </span>
-            </Link>
-
-            <Link
-              href="/lookbook/mon-col-danvers"
-              className="group relative overflow-hidden bg-[#F5F5F5] text-black border border-stone-200 p-7 sm:p-8 flex flex-col justify-between min-h-[180px]"
-            >
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-stone-500">
-                  Lookbook Vêtements · 28 silhouettes
-                </span>
-                <h3 className="text-2xl font-extrabold uppercase tracking-tight mt-1">
-                  Lookbook Mon Col d&apos;Anvers
-                </h3>
-                <p className="text-xs text-stone-600 mt-1.5 max-w-md">
-                  Mailles douces, pulls Pia et pantalons Clio &amp; Han aux coupes contemporaines.
-                </p>
-              </div>
-              <span className="text-xs font-bold uppercase tracking-widest underline underline-offset-4 pt-4 group-hover:text-stone-500 transition">
-                Ouvrir le Lookbook Mon Col d&apos;Anvers →
-              </span>
-            </Link>
-          </div>
-        )}
-
-        {/* Grille Responsive */}
+        {/* Grille Responsive (ou Version 3 Carnet & Colonne pour les Vêtements) */}
         {filtered.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-xl border border-stone-200">
             <p className="text-stone-600 mb-3">Aucun produit trouvé pour cette sélection.</p>
@@ -340,6 +299,68 @@ function BoutiqueContent() {
             >
               Réinitialiser les filtres
             </button>
+          </div>
+        ) : category === "Vêtements" ? (
+          <div className="bg-[#F6F3EC] text-[#1B1E23] rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            {/* Colonne gauche éditoriale fixe au scroll (Version 3) */}
+            <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-5 animate-fade-up">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-[0.3em] text-onesuch-navy">
+                Carnet de Style · Liège
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-serif leading-tight">
+                Vêtements &amp; Créateurs Belges
+              </h2>
+              <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
+                Pièces textiles sélectionnées (STRØM, Mon Col d&apos;Anvers, Nuoceans…) à découvrir et essayer directement au Passage Lemonnier 36 à Liège.
+              </p>
+              <div className="rounded-xl overflow-hidden border border-stone-300 aspect-[4/3]">
+                <img
+                  src="/wp-content/uploads/2025/05/Onesuch_val15-1024x682.jpg"
+                  alt="Boutique One Such Passage Lemonnier"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <Link
+                href="/notre-boutique"
+                className="inline-block bg-onesuch-navy text-white text-xs font-bold uppercase tracking-widest px-6 py-3 rounded-lg"
+              >
+                Venir essayer au Passage Lemonnier 36
+              </Link>
+            </aside>
+
+            {/* Colonne droite défilante des silhouettes */}
+            <div className="lg:col-span-7 space-y-8">
+              {filtered.map((item, idx) => (
+                <article
+                  key={item.slug}
+                  style={{ animationDelay: `${Math.min(idx, 10) * 85}ms` }}
+                  className="lookbook-card-reveal bg-white border border-stone-200 rounded-xl overflow-hidden shadow-sm group"
+                >
+                  <div className="aspect-[4/5] max-h-[520px] w-full overflow-hidden bg-stone-100">
+                    <img
+                      src={item.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-stone-400">
+                        {String(idx + 1).padStart(2, "0")} · {item.brand}
+                      </span>
+                      <h3 className="text-xl font-serif mt-0.5">{item.title}</h3>
+                      <p className="text-xs text-stone-600 mt-1 line-clamp-2">{item.description}</p>
+                    </div>
+                    <Link
+                      href={`/produit/${item.slug}`}
+                      className="shrink-0 border border-onesuch-navy text-onesuch-navy hover:bg-onesuch-navy hover:text-white transition text-xs font-bold px-4 py-2 rounded-lg"
+                    >
+                      Fiche &amp; tailles
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">

@@ -101,8 +101,8 @@ export default function HomePage() {
               <h2 className="text-2xl sm:text-3xl font-bold text-onesuch-navy">{t.lookbookSectionTitle}</h2>
               <p className="text-sm text-stone-600 mt-1">{t.lookbookSectionSub}</p>
             </div>
-            <Link href="/lookbook" className="text-sm font-bold text-onesuch-navy hover:underline">
-              {lang === "fr" ? "Explorer tout le lookbook →" : "Explore full lookbook →"}
+            <Link href="/boutique?category=V%C3%AAtements" className="text-sm font-bold text-onesuch-navy hover:underline">
+              {lang === "fr" ? "Explorer les vêtements →" : "Explore apparel →"}
             </Link>
           </div>
 
@@ -110,7 +110,7 @@ export default function HomePage() {
             {lookbookNew.map((item) => (
               <Link
                 key={item.slug}
-                href="/lookbook"
+                href="/boutique?category=V%C3%AAtements"
                 className="group relative rounded-2xl overflow-hidden aspect-[3/4] bg-stone-100 border border-stone-200"
               >
                 <img

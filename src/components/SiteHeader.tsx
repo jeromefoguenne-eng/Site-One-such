@@ -48,7 +48,6 @@ export function SiteHeader() {
         <nav className="hidden xl:flex items-center gap-5 text-sm font-semibold text-stone-700">
           <Link href="/notre-boutique" className="hover:text-onesuch-navy transition">{t.navStore}</Link>
           <Link href="/boutique" className="hover:text-onesuch-navy transition">{t.navShop}</Link>
-          <Link href="/lookbook" className="hover:text-onesuch-navy transition">{t.navLookbook}</Link>
           <Link href="/evenements" className="hover:text-onesuch-navy transition">{t.navEvents}</Link>
           <Link href="/blog" className="hover:text-onesuch-navy transition">{t.navBlog}</Link>
           <Link href="/mon-compte" className="hover:text-onesuch-navy transition">{t.navAccount}</Link>
@@ -113,7 +112,6 @@ export function SiteHeader() {
           <nav className="flex flex-col gap-1 text-sm font-semibold text-stone-800">
             <Link href="/notre-boutique" onClick={() => setMobileOpen(false)} className="py-2 border-b border-stone-100">{t.navStore}</Link>
             <Link href="/boutique" onClick={() => setMobileOpen(false)} className="py-2 border-b border-stone-100">{t.navShop}</Link>
-            <Link href="/lookbook" onClick={() => setMobileOpen(false)} className="py-2 border-b border-stone-100">{t.navLookbook}</Link>
             <Link href="/evenements" onClick={() => setMobileOpen(false)} className="py-2 border-b border-stone-100">{t.navEvents}</Link>
             <Link href="/blog" onClick={() => setMobileOpen(false)} className="py-2 border-b border-stone-100">{t.navBlog}</Link>
             <Link href="/mon-compte" onClick={() => setMobileOpen(false)} className="py-2">{t.navAccount}</Link>
