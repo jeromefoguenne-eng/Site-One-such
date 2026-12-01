@@ -19,9 +19,11 @@ export default function MonComptePage() {
   const [member, setMember] = useState<Member | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loginWithEmail = async (targetEmail: string, fName?: string, lName?: string) => {
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/members", {
         method: "POST",
@@ -33,7 +35,11 @@ export default function MonComptePage() {
         setMember(data.member);
         setOrders(data.orders || []);
         localStorage.setItem("onesuch_member_email", data.member.email);
+      } else {
+        setErrorMsg(data.error || "Impossible de créer ou d'ouvrir le compte.");
       }
+    } catch {
+      setErrorMsg("Erreur réseau lors de la création du compte.");
     } finally {
       setLoading(false);
     }
@@ -63,10 +69,16 @@ export default function MonComptePage() {
             </h1>
             <p className="text-sm text-stone-600 mt-1">
               {lang === "fr"
-                ? "Consultez votre historique de commandes (style Amazon) et recommandez en 1 clic."
+                ? "Consultez votre historique de commandes et recommandez en 1 clic."
                 : "View your order history and reorder in 1 click."}
             </p>
           </div>
+
+          {errorMsg && (
+            <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-lg">
+              {errorMsg}
+            </p>
+          )}
 
           <form
             onSubmit={(e) => {

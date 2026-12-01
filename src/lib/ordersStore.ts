@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 export type OrderStatus =
@@ -132,16 +133,27 @@ const SEED_ORDERS: Order[] = [
   },
 ];
 
+const TMP_ORDERS_FILE = path.join(os.tmpdir(), "onesuch-data", "orders.json");
+
 function ensureFile() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(ORDERS_FILE)) {
-    fs.writeFileSync(ORDERS_FILE, JSON.stringify(SEED_ORDERS, null, 2), "utf-8");
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (!fs.existsSync(ORDERS_FILE)) {
+      fs.writeFileSync(ORDERS_FILE, JSON.stringify(SEED_ORDERS, null, 2), "utf-8");
+    }
+  } catch {
+    // read-only fs on serverless
   }
 }
 
 export function readOrders(): Order[] {
+  if (fs.existsSync(TMP_ORDERS_FILE)) {
+    try {
+      return JSON.parse(fs.readFileSync(TMP_ORDERS_FILE, "utf-8")) as Order[];
+    } catch {
+      // fallback
+    }
+  }
   ensureFile();
   try {
     const raw = fs.readFileSync(ORDERS_FILE, "utf-8");
@@ -152,8 +164,15 @@ export function readOrders(): Order[] {
 }
 
 export function saveOrders(orders: Order[]) {
-  ensureFile();
-  fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+  const payload = JSON.stringify(orders, null, 2);
+  try {
+    ensureFile();
+    fs.writeFileSync(ORDERS_FILE, payload, "utf-8");
+  } catch {
+    const dir = path.dirname(TMP_ORDERS_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(TMP_ORDERS_FILE, payload, "utf-8");
+  }
 }
 
 export function addOrder(order: Order) {

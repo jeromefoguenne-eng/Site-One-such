@@ -1,18 +1,32 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { PRODUCTS, type Product } from "@/data/products";
 
 const DATA_DIR = path.join(process.cwd(), "data");
+const TMP_DIR = path.join(os.tmpdir(), "onesuch-data");
 
-function ensureDir() {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+function ensureDir(dir: string) {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
 function readJson<T>(filename: string, seed: T): T {
-  ensureDir();
+  const tmpFile = path.join(TMP_DIR, filename);
+  if (fs.existsSync(tmpFile)) {
+    try {
+      return JSON.parse(fs.readFileSync(tmpFile, "utf-8")) as T;
+    } catch {
+      // fallback
+    }
+  }
   const file = path.join(DATA_DIR, filename);
   if (!fs.existsSync(file)) {
-    fs.writeFileSync(file, JSON.stringify(seed, null, 2), "utf-8");
+    try {
+      ensureDir(DATA_DIR);
+      fs.writeFileSync(file, JSON.stringify(seed, null, 2), "utf-8");
+    } catch {
+      // read-only fs on serverless
+    }
     return seed;
   }
   try {
@@ -23,8 +37,14 @@ function readJson<T>(filename: string, seed: T): T {
 }
 
 function writeJson<T>(filename: string, data: T) {
-  ensureDir();
-  fs.writeFileSync(path.join(DATA_DIR, filename), JSON.stringify(data, null, 2), "utf-8");
+  const payload = JSON.stringify(data, null, 2);
+  try {
+    ensureDir(DATA_DIR);
+    fs.writeFileSync(path.join(DATA_DIR, filename), payload, "utf-8");
+  } catch {
+    ensureDir(TMP_DIR);
+    fs.writeFileSync(path.join(TMP_DIR, filename), payload, "utf-8");
+  }
 }
 
 /* ---------- PRODUCTS ---------- */
