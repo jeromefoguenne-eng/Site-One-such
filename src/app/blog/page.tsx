@@ -9,7 +9,7 @@ function VideoEmbed({ url, title }: { url: string; title: string }) {
   if (clean.includes("facebook.com") || clean.includes("fb.watch")) {
     const src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&width=560`;
     return (
-      <div className="aspect-video w-full bg-black overflow-hidden">
+      <div className="aspect-video w-full bg-black overflow-hidden rounded-xl">
         <iframe
           src={src}
           title={title}
@@ -26,7 +26,7 @@ function VideoEmbed({ url, title }: { url: string; title: string }) {
       : new URL(clean).searchParams.get("v");
     if (id) {
       return (
-        <div className="aspect-video w-full bg-black overflow-hidden">
+        <div className="aspect-video w-full bg-black overflow-hidden rounded-xl">
           <iframe
             src={`https://www.youtube.com/embed/${id}`}
             title={title}
@@ -37,7 +37,7 @@ function VideoEmbed({ url, title }: { url: string; title: string }) {
       );
     }
   }
-  return <video src={clean} controls className="w-full aspect-video bg-black object-cover" />;
+  return <video src={clean} controls className="w-full aspect-video bg-black object-cover rounded-xl" />;
 }
 
 export default function BlogPage() {
@@ -46,7 +46,7 @@ export default function BlogPage() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
 
-  // Lightbox galerie photo
+  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [lightbox, setLightbox] = useState<{ images: string[]; index: number; title: string } | null>(null);
 
   useEffect(() => {
@@ -56,15 +56,17 @@ export default function BlogPage() {
   }, []);
 
   useEffect(() => {
-    if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightbox(null);
-      if (e.key === "ArrowRight") {
+      if (e.key === "Escape") {
+        if (lightbox) setLightbox(null);
+        else if (selectedPost) setSelectedPost(null);
+      }
+      if (lightbox && e.key === "ArrowRight") {
         setLightbox((prev) =>
           prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : null
         );
       }
-      if (e.key === "ArrowLeft") {
+      if (lightbox && e.key === "ArrowLeft") {
         setLightbox((prev) =>
           prev ? { ...prev, index: (prev.index - 1 + prev.images.length) % prev.images.length } : null
         );
@@ -72,7 +74,7 @@ export default function BlogPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lightbox]);
+  }, [lightbox, selectedPost]);
 
   const openPostGallery = (post: BlogPost, startUrl: string) => {
     const all = Array.from(new Set([post.image, ...(post.gallery || [])].filter(Boolean)));
@@ -129,68 +131,55 @@ export default function BlogPage() {
         </div>
       </div>
 
-      {/* Articles Blog & Vidéos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {/* Tuiles compactes (résumé de l'article, clic pour lire en entier) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {posts.map((post) => {
           const title = lang === "fr" ? post.titleFr : post.titleEn;
+          const excerpt = lang === "fr" ? post.excerptFr : post.excerptEn;
           const allImgs = Array.from(new Set([post.image, ...(post.gallery || [])].filter(Boolean)));
           return (
-            <article key={post.id} className="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col shadow-sm">
-              {post.videoUrl ? (
-                <VideoEmbed url={post.videoUrl} title={title} />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => openPostGallery(post, post.image)}
-                  className="relative group w-full overflow-hidden text-left"
-                  aria-label={`Agrandir la galerie : ${title}`}
-                >
-                  <img
-                    src={post.image}
-                    alt={title}
-                    className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500 cursor-zoom-in"
-                  />
-                  {allImgs.length > 1 && (
-                    <span className="absolute bottom-3 right-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
-                      📷 {allImgs.length} photos
-                    </span>
-                  )}
-                </button>
-              )}
-              <div className="p-6 flex-1 flex flex-col gap-3">
-                <div className="flex items-center justify-between text-xs text-stone-500">
-                  <span>{post.publishedAt}</span>
-                  {post.sentAsNewsletter && (
-                    <span className="bg-amber-100 text-onesuch-navy font-bold px-2.5 py-0.5 rounded-full">
-                      Newsletter &amp; Blog
-                    </span>
-                  )}
-                </div>
-                <h2 className="text-xl font-bold text-onesuch-navy">{title}</h2>
-                <p className="text-sm text-stone-600 font-medium">
-                  {lang === "fr" ? post.excerptFr : post.excerptEn}
-                </p>
-                <p className="text-sm text-stone-700 leading-relaxed pt-2 border-t border-stone-100 whitespace-pre-line">
-                  {lang === "fr" ? post.contentFr : post.contentEn}
-                </p>
-                {post.gallery && post.gallery.length > 1 && (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                    {post.gallery.slice(1, 5).map((img, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => openPostGallery(post, img)}
-                        className="overflow-hidden rounded-lg border border-stone-200 group"
-                      >
-                        <img
-                          src={img}
-                          alt={`${title} ${i + 2}`}
-                          className="w-full h-24 object-cover group-hover:scale-105 transition-transform duration-300 cursor-zoom-in"
-                        />
-                      </button>
-                    ))}
-                  </div>
+            <article
+              key={post.id}
+              onClick={() => setSelectedPost(post)}
+              className="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all cursor-pointer group"
+            >
+              <div className="relative h-44 bg-stone-100 overflow-hidden">
+                <img
+                  src={post.image}
+                  alt={title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                {allImgs.length > 1 && (
+                  <span className="absolute bottom-2.5 right-2.5 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    📷 {allImgs.length}
+                  </span>
                 )}
+                {post.videoUrl && (
+                  <span className="absolute bottom-2.5 left-2.5 bg-onesuch-navy/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    ▶ Vidéo
+                  </span>
+                )}
+              </div>
+
+              <div className="p-4 flex-1 flex flex-col justify-between gap-2.5">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-stone-500">
+                    <span>{post.publishedAt}</span>
+                    {post.sentAsNewsletter && (
+                      <span className="bg-amber-100 text-onesuch-navy font-bold px-2 py-0.5 rounded-full">
+                        Newsletter
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-base font-bold text-onesuch-navy leading-snug line-clamp-2 group-hover:underline">
+                    {title}
+                  </h2>
+                  <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed">{excerpt}</p>
+                </div>
+
+                <span className="text-xs font-bold text-onesuch-navy pt-1">
+                  {lang === "fr" ? "Lire l'article →" : "Read article →"}
+                </span>
               </div>
             </article>
           );
@@ -230,6 +219,86 @@ export default function BlogPage() {
           />
         </div>
       </section>
+
+      {/* Modal Article Complet au clic sur la tuile */}
+      {selectedPost && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedPost(null)}
+        >
+          <article
+            className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="text-xs text-stone-500">{selectedPost.publishedAt}</span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-onesuch-navy mt-1">
+                  {lang === "fr" ? selectedPost.titleFr : selectedPost.titleEn}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedPost(null)}
+                className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 font-bold shrink-0"
+                aria-label="Fermer l'article"
+              >
+                ✕
+              </button>
+            </div>
+
+            {selectedPost.videoUrl ? (
+              <VideoEmbed
+                url={selectedPost.videoUrl}
+                title={lang === "fr" ? selectedPost.titleFr : selectedPost.titleEn}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => openPostGallery(selectedPost, selectedPost.image)}
+                className="w-full overflow-hidden rounded-xl border border-stone-200 group relative block"
+              >
+                <img
+                  src={selectedPost.image}
+                  alt={lang === "fr" ? selectedPost.titleFr : selectedPost.titleEn}
+                  className="w-full max-h-[420px] object-cover group-hover:scale-[1.02] transition-transform duration-500 cursor-zoom-in"
+                />
+                <span className="absolute bottom-3 right-3 bg-black/75 text-white text-xs font-bold px-3 py-1 rounded-full">
+                  🔍 Agrandir en galerie
+                </span>
+              </button>
+            )}
+
+            <p className="text-sm sm:text-base text-stone-700 leading-relaxed whitespace-pre-line">
+              {lang === "fr" ? selectedPost.contentFr : selectedPost.contentEn}
+            </p>
+
+            {selectedPost.gallery && selectedPost.gallery.length > 1 && (
+              <div className="pt-2 border-t border-stone-200 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
+                  Photos de l&apos;article (cliquez pour agrandir)
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {selectedPost.gallery.slice(1).map((img, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => openPostGallery(selectedPost, img)}
+                      className="overflow-hidden rounded-lg border border-stone-200 group"
+                    >
+                      <img
+                        src={img}
+                        alt=""
+                        className="w-full h-24 object-cover group-hover:scale-105 transition-transform cursor-zoom-in"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </article>
+        </div>
+      )}
 
       {/* Lightbox Galerie Photo */}
       {lightbox && (
