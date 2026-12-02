@@ -213,3 +213,11 @@ export function markOrderPaidByMollieId(mollieId: string, orderId?: string): Ord
   saveOrders(orders);
   return orders[idx];
 }
+
+export function deleteOrder(id: string): boolean {
+  const orders = readOrders();
+  const filtered = orders.filter((o) => o.id !== id);
+  if (filtered.length === orders.length) return false;
+  saveOrders(filtered);
+  return true;
+}

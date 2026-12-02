@@ -226,6 +226,22 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteOrder = async (id: string) => {
+    if (!authedPwd) return;
+    const res = await fetch("/api/orders", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "x-admin-password": authedPwd },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      const next = orders.filter((o) => o.id !== id);
+      setOrders(next);
+      if (selectedOrder?.id === id) {
+        setSelectedOrder(next[0] || null);
+      }
+    }
+  };
+
   const handleImportUrl = async () => {
     if (!authedPwd || !importUrl.trim()) return;
     setImportMsg("Extraction de la fiche produit en cours...");
@@ -552,6 +568,7 @@ export default function AdminPage() {
                     <th className="py-3 px-4">Total</th>
                     <th className="py-3 px-4">Paiement</th>
                     <th className="py-3 px-4">Statut</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -579,6 +596,18 @@ export default function AdminPage() {
                         <span className={`inline-block text-xs font-bold px-2.5 py-0.5 rounded-full border ${STATUS_BADGE[o.status]}`}>
                           {o.status}
                         </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteOrder(o.id);
+                          }}
+                          className="text-xs font-bold text-rose-600 hover:text-rose-800 border border-rose-200 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
+                        >
+                          Supprimer
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -638,6 +667,15 @@ export default function AdminPage() {
                         <span className="font-semibold">{fmt(it.price * it.qty)}</span>
                       </div>
                     ))}
+                  </div>
+                  <div className="border-t border-stone-200 pt-3 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteOrder(selectedOrder.id)}
+                      className="text-xs font-bold text-rose-600 hover:text-rose-800 border border-rose-200 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition"
+                    >
+                      Supprimer cette commande
+                    </button>
                   </div>
                 </>
               ) : (

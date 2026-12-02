@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readOrders, updateOrderStatus, type OrderStatus, type PaymentStatus } from "@/lib/ordersStore";
+import { readOrders, updateOrderStatus, deleteOrder, type OrderStatus, type PaymentStatus } from "@/lib/ordersStore";
 
 const EXPECTED_PASSWORD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
@@ -33,5 +33,25 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ order: updated });
   } catch {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  }
+  try {
+    const body = await req.json().catch(() => ({}));
+    const id = String(body.id || "").trim();
+    if (!id) {
+      return NextResponse.json({ error: "ID de commande requis." }, { status: 400 });
+    }
+    const ok = deleteOrder(id);
+    if (!ok) {
+      return NextResponse.json({ error: "Commande introuvable." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Erreur lors de la suppression." }, { status: 400 });
   }
 }
