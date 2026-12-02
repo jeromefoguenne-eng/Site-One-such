@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import type { Order, OrderStatus, PaymentStatus } from "@/lib/ordersStore";
-import type { Product } from "@/data/products";
+import { CATEGORIES, type Product } from "@/data/products";
 import type { BlogPost, Member } from "@/lib/store";
 import type { ChatbotConfig, ChatbotRule } from "@/lib/chatbotStore";
 
@@ -760,10 +760,13 @@ export default function AdminPage() {
                   onChange={(e) => setProdDraft({ ...prodDraft, category: e.target.value })}
                   className="px-3 py-2 border border-stone-300 rounded-lg"
                 >
-                  <option value="Vêtements">Vêtements (Lookbook)</option>
-                  <option value="Bijoux">Bijoux (E-shop)</option>
-                  <option value="Accessoires">Accessoires</option>
-                  <option value="Déco & Cadeaux">Déco &amp; Cadeaux</option>
+                  {Array.from(new Set([...CATEGORIES, "Chaussettes", "Déco & Cadeaux"])).map(
+                    (cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">
