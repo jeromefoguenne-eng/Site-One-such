@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import type { Order, OrderStatus } from "@/lib/ordersStore";
+import type { Order, OrderStatus, PaymentStatus } from "@/lib/ordersStore";
 import type { Product } from "@/data/products";
 import type { BlogPost, Member } from "@/lib/store";
 import type { ChatbotConfig, ChatbotRule } from "@/lib/chatbotStore";
@@ -173,12 +173,16 @@ export default function AdminPage() {
     });
   };
 
-  const handleStatusChange = async (id: string, status: OrderStatus) => {
+  const handleStatusChange = async (
+    id: string,
+    status: OrderStatus,
+    paymentStatus?: PaymentStatus
+  ) => {
     if (!authedPwd) return;
     const res = await fetch("/api/orders", {
       method: "PATCH",
       headers: { "Content-Type": "application/json", "x-admin-password": authedPwd },
-      body: JSON.stringify({ id, status }),
+      body: JSON.stringify({ id, status, paymentStatus }),
     });
     if (res.ok) {
       const data = await res.json();
@@ -416,6 +420,7 @@ export default function AdminPage() {
                     <th className="py-3 px-4">Commande</th>
                     <th className="py-3 px-4">Client</th>
                     <th className="py-3 px-4">Total</th>
+                    <th className="py-3 px-4">Paiement</th>
                     <th className="py-3 px-4">Statut</th>
                   </tr>
                 </thead>
@@ -429,6 +434,17 @@ export default function AdminPage() {
                       <td className="py-3 px-4 font-bold text-onesuch-navy">{o.id}</td>
                       <td className="py-3 px-4">{o.customer.firstName} {o.customer.lastName}</td>
                       <td className="py-3 px-4 font-bold">{fmt(o.amount)}</td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                            o.paymentStatus === "Payé"
+                              ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                              : "bg-amber-100 text-amber-800 border-amber-300"
+                          }`}
+                        >
+                          {o.paymentStatus === "Payé" ? "Payé" : "en attente de paiement"}
+                        </span>
+                      </td>
                       <td className="py-3 px-4">
                         <span className={`inline-block text-xs font-bold px-2.5 py-0.5 rounded-full border ${STATUS_BADGE[o.status]}`}>
                           {o.status}
@@ -448,15 +464,37 @@ export default function AdminPage() {
                       <h2 className="text-lg font-extrabold text-onesuch-navy">{selectedOrder.id}</h2>
                       <p className="text-xs text-stone-500">{selectedOrder.paymentMethod.toUpperCase()}</p>
                     </div>
-                    <select
-                      value={selectedOrder.status}
-                      onChange={(e) => handleStatusChange(selectedOrder.id, e.target.value as OrderStatus)}
-                      className="text-xs font-bold border border-stone-300 rounded-lg px-2.5 py-1.5 bg-onesuch-cream"
-                    >
-                      {STATUS_OPTIONS.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
+                    <div className="flex flex-col gap-1.5 items-end">
+                      <select
+                        value={selectedOrder.paymentStatus || "en attente de paiement"}
+                        onChange={(e) =>
+                          handleStatusChange(
+                            selectedOrder.id,
+                            selectedOrder.status,
+                            e.target.value as PaymentStatus
+                          )
+                        }
+                        className="text-xs font-bold border border-stone-300 rounded-lg px-2.5 py-1.5 bg-white"
+                      >
+                        <option value="en attente de paiement">en attente de paiement</option>
+                        <option value="Payé">Payé</option>
+                      </select>
+                      <select
+                        value={selectedOrder.status}
+                        onChange={(e) =>
+                          handleStatusChange(
+                            selectedOrder.id,
+                            e.target.value as OrderStatus,
+                            selectedOrder.paymentStatus
+                          )
+                        }
+                        className="text-xs font-bold border border-stone-300 rounded-lg px-2.5 py-1.5 bg-onesuch-cream"
+                      >
+                        {STATUS_OPTIONS.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                   <div className="text-sm space-y-1">
                     <p className="font-bold">{selectedOrder.customer.firstName} {selectedOrder.customer.lastName}</p>

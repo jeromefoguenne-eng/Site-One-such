@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addOrder } from "@/lib/ordersStore";
+import { addOrder, readOrders, saveOrders } from "@/lib/ordersStore";
 import { getMembers, saveMembers } from "@/lib/store";
 
 export async function POST(req: Request) {
@@ -20,15 +20,18 @@ export async function POST(req: Request) {
           city: String(body.customer?.city || "Liège"),
           joinedAt: new Date().toISOString().slice(0, 10),
           newsletter: false,
+          favorites: [],
         });
         saveMembers(members);
       }
     }
 
+    // Toujours créée "en attente de paiement" tant que le paiement réel n'est pas confirmé
     addOrder({
       id: orderId,
       createdAt: new Date().toISOString(),
       status: "En attente",
+      paymentStatus: "en attente de paiement",
       amount: Number(body.amount) || 0,
       shipping: body.shipping === "pickup" ? "pickup" : "bpost",
       paymentMethod: body.method || "bancontact",
@@ -48,11 +51,12 @@ export async function POST(req: Request) {
       return NextResponse.json({
         simulated: true,
         orderId,
-        message: "MOLLIE_API_KEY non configurée : mode simulation local actif.",
+        paymentStatus: "en attente de paiement",
+        message: "Commande enregistrée en attente de paiement (mode simulation local).",
       });
     }
 
-    const origin = req.headers.get("origin") || "http://localhost:3000";
+    const origin = req.headers.get("origin") || "https://site-one-such.vercel.app";
     const mollieRes = await fetch("https://api.mollie.com/v2/payments", {
       method: "POST",
       headers: {
@@ -62,7 +66,8 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         amount: { currency: "EUR", value: String(body.amount) },
         description: `Commande One Such ${orderId}`,
-        redirectUrl: `${origin}/commande?status=success&order=${orderId}`,
+        redirectUrl: `${origin}/mon-compte?order=${orderId}`,
+        webhookUrl: `${origin}/api/mollie-webhook`,
         method: body.method || undefined,
         metadata: { orderId, shipping: body.shipping },
       }),
@@ -74,6 +79,16 @@ export async function POST(req: Request) {
         { error: data.detail || "Erreur API Mollie" },
         { status: mollieRes.status }
       );
+    }
+
+    // Enregistrer l'identifiant Mollie pour le webhook
+    if (data?.id) {
+      const orders = readOrders();
+      const idx = orders.findIndex((o) => o.id === orderId);
+      if (idx !== -1) {
+        orders[idx].mollieId = data.id;
+        saveOrders(orders);
+      }
     }
 
     return NextResponse.json({

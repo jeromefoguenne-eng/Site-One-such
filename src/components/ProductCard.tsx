@@ -1,11 +1,34 @@
+"use client";
+
 import Link from "next/link";
 import type { Product } from "@/data/products";
+import { useWishlist } from "@/context/WishlistContext";
 
 const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 
 export function ProductCard({ product }: { product: Product }) {
+  const { isFavorite, toggleFavorite } = useWishlist();
+  const fav = isFavorite(product.slug);
+
   return (
-    <article className="group bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+    <article className="group bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleFavorite(product.slug);
+        }}
+        aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+        title={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+        className={`absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center shadow-sm border transition ${
+          fav
+            ? "bg-rose-500 text-white border-rose-500 scale-105"
+            : "bg-white/95 backdrop-blur text-stone-600 border-stone-200 hover:text-rose-500 hover:border-rose-300"
+        }`}
+      >
+        {fav ? "♥" : "♡"}
+      </button>
       <Link href={`/produit/${product.slug}`} className="relative aspect-[4/5] bg-stone-100 overflow-hidden block">
         <img
           src={product.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}

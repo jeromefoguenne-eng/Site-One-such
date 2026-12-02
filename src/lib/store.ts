@@ -166,6 +166,7 @@ export interface Member {
   city: string;
   joinedAt: string;
   newsletter: boolean;
+  favorites?: string[];
 }
 
 const SEED_MEMBERS: Member[] = [

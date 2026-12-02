@@ -19,10 +19,14 @@ export interface OrderItem {
   qty: number;
 }
 
+export type PaymentStatus = "en attente de paiement" | "Payé";
+
 export interface Order {
   id: string;
   createdAt: string;
   status: OrderStatus;
+  paymentStatus?: PaymentStatus;
+  mollieId?: string;
   amount: number;
   shipping: "bpost" | "pickup";
   paymentMethod: string;
@@ -182,11 +186,30 @@ export function addOrder(order: Order) {
   return order;
 }
 
-export function updateOrderStatus(id: string, status: OrderStatus): Order | null {
+export function updateOrderStatus(
+  id: string,
+  status: OrderStatus,
+  paymentStatus?: PaymentStatus
+): Order | null {
   const orders = readOrders();
   const idx = orders.findIndex((o) => o.id === id);
   if (idx === -1) return null;
   orders[idx].status = status;
+  if (paymentStatus) orders[idx].paymentStatus = paymentStatus;
+  saveOrders(orders);
+  return orders[idx];
+}
+
+export function markOrderPaidByMollieId(mollieId: string, orderId?: string): Order | null {
+  const orders = readOrders();
+  const idx = orders.findIndex(
+    (o) => (mollieId && o.mollieId === mollieId) || (orderId && o.id === orderId)
+  );
+  if (idx === -1) return null;
+  orders[idx].paymentStatus = "Payé";
+  if (orders[idx].status === "En attente") {
+    orders[idx].status = "En préparation";
+  }
   saveOrders(orders);
   return orders[idx];
 }

@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { useLang as useAppLang } from "@/context/LangContext";
+import { PRODUCTS } from "@/data/products";
 import type { Member } from "@/lib/store";
 import type { Order } from "@/lib/ordersStore";
 
@@ -12,6 +14,7 @@ const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 export default function MonComptePage() {
   const { lang } = useAppLang();
   const { addItem } = useCart();
+  const { favorites, toggleFavorite, setFavoritesFromMember } = useWishlist();
 
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -35,6 +38,9 @@ export default function MonComptePage() {
         setMember(data.member);
         setOrders(data.orders || []);
         localStorage.setItem("onesuch_member_email", data.member.email);
+        if (Array.isArray(data.member.favorites)) {
+          setFavoritesFromMember(data.member.favorites);
+        }
       } else {
         setErrorMsg(data.error || "Impossible de créer ou d'ouvrir le compte.");
       }
@@ -197,9 +203,22 @@ export default function MonComptePage() {
                       </strong>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right space-y-1">
                     <span className="uppercase block text-[10px] font-bold">N° {order.id}</span>
-                    <span className="inline-block mt-0.5 font-bold text-onesuch-navy">{order.status}</span>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      <span
+                        className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                          order.paymentStatus === "Payé"
+                            ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                            : "bg-amber-100 text-amber-800 border-amber-200"
+                        }`}
+                      >
+                        {order.paymentStatus === "Payé" ? "Payé" : "en attente de paiement"}
+                      </span>
+                      <span className="inline-block text-xs font-bold text-onesuch-navy">
+                        · {order.status}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -241,6 +260,75 @@ export default function MonComptePage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Section Mes Favoris */}
+      <div>
+        <h2 className="text-xl font-bold text-onesuch-navy mb-4">
+          {lang === "fr"
+            ? `Mes Favoris (${favorites.length})`
+            : `My Favorites (${favorites.length})`}
+        </h2>
+
+        {favorites.length === 0 ? (
+          <div className="bg-white border border-stone-200 rounded-xl p-8 text-center space-y-3">
+            <p className="text-stone-600 text-sm">
+              {lang === "fr"
+                ? "Vous n'avez pas encore d'articles en favoris. Cliquez sur le cœur ♡ sur nos créations pour les retrouver ici."
+                : "You have no favorite items yet. Click the heart ♡ on our creations to save them here."}
+            </p>
+            <Link
+              href="/boutique"
+              className="inline-block bg-onesuch-navy text-white text-sm font-semibold px-5 py-2.5 rounded-lg"
+            >
+              {lang === "fr" ? "Explorer l'E-shop" : "Explore E-shop"}
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {PRODUCTS.filter((p) => favorites.includes(p.slug)).map((p) => (
+              <div
+                key={p.slug}
+                className="bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col shadow-sm"
+              >
+                <Link href={`/produit/${p.slug}`} className="aspect-[4/3] bg-stone-100 block overflow-hidden">
+                  <img
+                    src={p.image || "/wp-content/uploads/2025/03/cropped-One_Such_Logo_couleursBL.png"}
+                    alt={p.title}
+                    className="w-full h-full object-cover"
+                  />
+                </Link>
+                <div className="p-4 flex flex-col flex-1 justify-between gap-3">
+                  <div>
+                    <span className="text-[11px] font-semibold text-stone-500">{p.brand}</span>
+                    <Link
+                      href={`/produit/${p.slug}`}
+                      className="block font-bold text-onesuch-navy hover:underline mt-0.5"
+                    >
+                      {p.title}
+                    </Link>
+                    <p className="text-sm font-bold text-stone-900 mt-1">{fmt(p.price)}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Link
+                      href={`/produit/${p.slug}`}
+                      className="flex-1 text-center bg-onesuch-navy text-white text-xs font-semibold px-3 py-2 rounded-lg"
+                    >
+                      {lang === "fr" ? "Voir l'article" : "View item"}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(p.slug)}
+                      className="border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold px-3 py-2 rounded-lg"
+                    >
+                      {lang === "fr" ? "Retirer" : "Remove"}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

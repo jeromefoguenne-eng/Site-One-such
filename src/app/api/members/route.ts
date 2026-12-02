@@ -71,6 +71,7 @@ export async function POST(req: Request) {
       city: body.city || "Liège",
       joinedAt: new Date().toISOString().slice(0, 10),
       newsletter: Boolean(body.newsletter ?? true),
+      favorites: Array.isArray(body.favorites) ? body.favorites.map(String) : [],
     };
     members.unshift(member);
     saveMembers(members);
@@ -78,4 +79,39 @@ export async function POST(req: Request) {
 
   const orders = readOrders().filter((o) => o.customer.email.toLowerCase() === email);
   return NextResponse.json({ member, orders });
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const body = await req.json();
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!email) {
+      return NextResponse.json({ error: "E-mail requis." }, { status: 400 });
+    }
+    const favorites: string[] = Array.isArray(body.favorites)
+      ? Array.from(new Set(body.favorites.map(String)))
+      : [];
+
+    const members = getMembers();
+    let member = members.find((m) => m.email.toLowerCase() === email);
+    if (!member) {
+      member = {
+        id: `mem-${Date.now()}`,
+        firstName: "Client",
+        lastName: "One Such",
+        email,
+        city: "Liège",
+        joinedAt: new Date().toISOString().slice(0, 10),
+        newsletter: false,
+        favorites,
+      };
+      members.unshift(member);
+    } else {
+      member.favorites = favorites;
+    }
+    saveMembers(members);
+    return NextResponse.json({ member });
+  } catch {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
 }

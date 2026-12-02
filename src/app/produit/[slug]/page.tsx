@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PRODUCTS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { ProductCard } from "@/components/ProductCard";
 
 const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
@@ -13,6 +14,8 @@ export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
   const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
   const { addItem } = useCart();
+  const { isFavorite, toggleFavorite } = useWishlist();
+  const fav = isFavorite(product.slug);
 
   const [selectedSize, setSelectedSize] = useState<string>(
     product.sizes.length === 1 ? product.sizes[0] : "M"
@@ -78,22 +81,37 @@ export default function ProductPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              addItem({
-                slug: product.slug,
-                title: product.title,
-                brand: product.brand,
-                size: selectedSize,
-                price: product.price,
-                image: product.image,
-              })
-            }
-            className="w-full bg-onesuch-navy hover:bg-onesuch-navyDark text-white font-bold py-3.5 px-6 rounded-xl text-base transition"
-          >
-            Ajouter au panier
-          </button>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                addItem({
+                  slug: product.slug,
+                  title: product.title,
+                  brand: product.brand,
+                  size: selectedSize,
+                  price: product.price,
+                  image: product.image,
+                })
+              }
+              className="flex-1 bg-onesuch-navy hover:bg-onesuch-navyDark text-white font-bold py-3.5 px-6 rounded-xl text-base transition"
+            >
+              Ajouter au panier
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleFavorite(product.slug)}
+              aria-label={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+              title={fav ? "Retirer des favoris" : "Ajouter aux favoris"}
+              className={`px-4 rounded-xl border font-bold text-lg transition flex items-center justify-center ${
+                fav
+                  ? "bg-rose-50 border-rose-300 text-rose-600"
+                  : "bg-white border-stone-300 text-stone-600 hover:border-rose-300 hover:text-rose-500"
+              }`}
+            >
+              {fav ? "♥" : "♡"}
+            </button>
+          </div>
 
           {/* Badges de réassurance */}
           <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm text-stone-700">

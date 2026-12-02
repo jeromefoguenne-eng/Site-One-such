@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readOrders, updateOrderStatus, type OrderStatus } from "@/lib/ordersStore";
+import { readOrders, updateOrderStatus, type OrderStatus, type PaymentStatus } from "@/lib/ordersStore";
 
 const EXPECTED_PASSWORD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
@@ -21,8 +21,12 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
   try {
-    const { id, status } = (await req.json()) as { id: string; status: OrderStatus };
-    const updated = updateOrderStatus(id, status);
+    const { id, status, paymentStatus } = (await req.json()) as {
+      id: string;
+      status: OrderStatus;
+      paymentStatus?: PaymentStatus;
+    };
+    const updated = updateOrderStatus(id, status, paymentStatus);
     if (!updated) {
       return NextResponse.json({ error: "Commande introuvable." }, { status: 404 });
     }
