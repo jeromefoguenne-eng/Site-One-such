@@ -93,6 +93,11 @@ export default function HomePage() {
         </Reveal>
       </section>
 
+      {/* Bandeau Newsletter */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <NewsletterBanner />
+      </section>
+
       {/* Lookbook Éditorial Dynamique sur l'accueil */}
       <section className="bg-[#FAF7F2] py-14 sm:py-20 border-b border-stone-200 overflow-hidden">
         <Reveal className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -251,11 +256,6 @@ export default function HomePage() {
             ))}
           </div>
         </Reveal>
-      </section>
-
-      {/* Bandeau Newsletter */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
-        <NewsletterBanner />
       </section>
     </div>
   );
