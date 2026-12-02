@@ -68,5 +68,26 @@
     "video": "/blog-media/reel-2026-11-19-vitrine.mp4",
     "publishedAt": "2026-11-19",
     "sentAsNewsletter": true
+  },
+  {
+    "id": "fb-2026-10-20-defile-one-such",
+    "slug": "defile-one-such-il-y-a-des-rencontres-quon-noublie-pas",
+    "titleFr": "Défilé One Such — Il y a des rencontres qu’on n’oublie pas",
+    "titleEn": "One Such Fashion Show — Unforgettable Encounters",
+    "excerptFr": "Retour en images sur le défilé One Such : une soirée de mode, de musique et de partage autour de nos créateurs belges à Liège.",
+    "excerptEn": "Photo recap of the One Such fashion show: an evening of fashion, music, and Belgian designers in Liège.",
+    "contentFr": "Il y a des rencontres qu’on n’oublie pas… et des soirées non plus !\n\nLorsque nous avons imaginé le défilé One Such, l’envie était de créer bien plus qu’une simple présentation de collections : un véritable moment de partage, où la mode, la musique et les univers de nos créateurs belges se rencontrent.\n\nRetrouvez dans cette galerie les temps forts de l’événement : les sourires, les échanges, les silhouettes portées et toute l’énergie des créateurs, musiciens, modèles et visiteurs présents.\n\nUn immense merci à toutes celles et ceux qui ont fait de ce défilé un souvenir inoubliable à Liège.",
+    "contentEn": "Some encounters stay with you forever… Looking back in pictures at the One Such fashion show: an unforgettable evening celebrating fashion, live music, and Belgian creators in Liège.",
+    "image": "/wp-content/uploads/2026/10/defile-1.jpg",
+    "gallery": [
+      "/wp-content/uploads/2026/10/defile-1.jpg",
+      "/wp-content/uploads/2026/10/defile-2.jpg",
+      "/wp-content/uploads/2026/10/defile-3.jpg",
+      "/wp-content/uploads/2026/10/defile-4.jpg",
+      "/wp-content/uploads/2026/10/defile-5.jpg",
+      "/wp-content/uploads/2026/10/defile-6.jpg"
+    ],
+    "publishedAt": "2026-10-20",
+    "sentAsNewsletter": true
   }
 ]

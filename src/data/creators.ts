@@ -12,7 +12,7 @@ export const CREATORS_PROFILES: CreatorProfile[] = [
   {
     "slug": "goegezegd",
     "name": "GOEGEZEGD",
-    "shopBrand": "GOEGEZEGD",
+    "shopBrand": "all",
     "cardImage": "/wp-content/uploads/2025/09/imgi_3_gg006-min-768x402.png",
     "headline": "GOEGEZEGD",
     "paragraphs": [

@@ -2329,6 +2329,20 @@ export const PRODUCTS: Product[] = [
       "Unique"
     ],
     "isNew": false
+  },
+  {
+    "id": "maroquinerie-leather-be",
+    "slug": "maroquinerie-leather-be",
+    "title": "Maroquinerie Artisanale Leather Be",
+    "brand": "Leather Be",
+    "category": "Accessoires",
+    "price": 68.0,
+    "image": "/wp-content/uploads/2022/09/271186118_7375993952426533_3266664536035691948_n-768x768.jpg",
+    "description": "Maroquinerie belge en cuir véritable travaillée artisanalement par Leather Be. Pièces durables et finitions soignées à découvrir chez One Such à Liège.",
+    "sizes": [
+      "Unique"
+    ],
+    "isNew": false
   }
 ];
 
@@ -2346,6 +2360,7 @@ export const CREATORS: string[] = [
   "Folies à Trois",
   "Formy",
   "Jour Férié",
+  "Leather Be",
   "Maison Kaori",
   "Mon Col d'Anvers",
   "Monty's Accessories",

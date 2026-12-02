@@ -8,7 +8,7 @@ import { useLang } from "@/context/LangContext";
 import { NewsletterBanner } from "@/components/NewsletterBanner";
 
 const CREATOR_BADGES = [
-  { name: "Leather Be", img: "/wp-content/uploads/2025/08/1-min-2-100x100.png", href: "/createurs" },
+  { name: "Leather Be", img: "/wp-content/uploads/2025/08/1-min-2-100x100.png", href: "/boutique?creator=Leather%20Be" },
   { name: "Mon Col d'Anvers", img: "/wp-content/uploads/2025/08/2-min-2-100x100.png", href: "/boutique?creator=Mon%20Col%20d%27Anvers" },
   { name: "Terrae", img: "/wp-content/uploads/2025/08/3-min-2-100x100.png", href: "/createurs" },
   { name: "Zusti Bijoux", img: "/wp-content/uploads/2025/08/4-min-2-100x100.png", href: "/boutique?creator=Zusti%20Bijoux" },

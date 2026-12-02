@@ -81,12 +81,12 @@ export default function AProposPage() {
           <p className="text-stone-200 text-sm sm:text-base max-w-2xl mx-auto">
             Tu crées en Belgique des vêtements, bijoux, bougies ou accessoires originaux et responsables ? Rejoins l’aventure One Such au Passage Lemonnier à Liège.
           </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link href="/createurs" className="bg-onesuch-gold text-stone-900 font-bold text-sm px-5 py-2.5 rounded-lg">
-              Découvrir nos créateurs
-            </Link>
-            <Link href="/notre-boutique" className="border border-white/30 text-white font-semibold text-sm px-5 py-2.5 rounded-lg">
-              Notre boutique à Liège
+          <div className="flex justify-center pt-2">
+            <Link
+              href="/inscription-createurs"
+              className="bg-onesuch-gold hover:brightness-95 text-stone-900 font-bold text-sm px-7 py-3 rounded-lg transition"
+            >
+              {lang === "fr" ? "Je postule" : "Apply now"}
             </Link>
           </div>
         </section>
