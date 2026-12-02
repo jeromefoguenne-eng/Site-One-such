@@ -38,3 +38,25 @@ export async function POST(req: Request) {
   await saveBlogPostsAsync(posts);
   return NextResponse.json({ post });
 }
+
+export async function DELETE(req: Request) {
+  if (req.headers.get("x-admin-password") !== ADMIN_PWD) {
+    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  }
+  try {
+    const body = await req.json().catch(() => ({}));
+    const id = String(body.id || "").trim();
+    if (!id) {
+      return NextResponse.json({ error: "ID de l'article requis." }, { status: 400 });
+    }
+    const posts = await getBlogPostsAsync();
+    const filtered = posts.filter((p) => p.id !== id);
+    if (filtered.length === posts.length) {
+      return NextResponse.json({ error: "Article introuvable." }, { status: 404 });
+    }
+    await saveBlogPostsAsync(filtered);
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Erreur lors de la suppression." }, { status: 400 });
+  }
+}

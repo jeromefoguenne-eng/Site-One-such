@@ -296,6 +296,16 @@ export default function AdminPage() {
     if (res.ok) setProducts((prev) => prev.filter((p) => p.slug !== slug));
   };
 
+  const handleDeletePost = async (id: string) => {
+    if (!authedPwd) return;
+    const res = await fetch("/api/blog", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "x-admin-password": authedPwd },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) setPosts((prev) => prev.filter((p) => p.id !== id));
+  };
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authedPwd) return;
@@ -888,9 +898,20 @@ export default function AdminPage() {
             </div>
             {posts.map((post) => (
               <div key={post.id} className="bg-white border border-stone-200 rounded-xl p-5">
-                <div className="flex justify-between text-xs text-stone-500 mb-1">
+                <div className="flex justify-between items-center text-xs text-stone-500 mb-1 gap-2">
                   <span>{post.publishedAt}</span>
-                  {post.sentAsNewsletter && <span className="font-bold text-onesuch-navy">Lié à la Newsletter</span>}
+                  <div className="flex items-center gap-3">
+                    {post.sentAsNewsletter && (
+                      <span className="font-bold text-onesuch-navy">Lié à la Newsletter</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePost(post.id)}
+                      className="text-xs font-bold text-rose-600 hover:text-rose-800 border border-rose-200 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
                 </div>
                 <h3 className="font-bold text-onesuch-navy">{post.titleFr}</h3>
                 <p className="text-sm text-stone-600 mt-1">{post.contentFr}</p>
