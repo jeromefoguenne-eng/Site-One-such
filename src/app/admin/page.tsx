@@ -73,6 +73,7 @@ export default function AdminPage() {
 
   // Members
   const [members, setMembers] = useState<MemberWithStats[]>([]);
+  const [memberFilter, setMemberFilter] = useState<"all" | "newsletter" | "clients" | "both">("all");
   const [memberDraft, setMemberDraft] = useState({
     firstName: "",
     lastName: "",
@@ -290,6 +291,15 @@ export default function AdminPage() {
       setPostDraft({ titleFr: "", titleEn: "", excerptFr: "", contentFr: "", videoUrl: "", sentAsNewsletter: true });
     }
   };
+
+  const filteredMembers = useMemo(() => {
+    return members.filter((m) => {
+      if (memberFilter === "newsletter") return m.newsletter;
+      if (memberFilter === "clients") return m.ordersCount > 0;
+      if (memberFilter === "both") return m.newsletter && m.ordersCount > 0;
+      return true;
+    });
+  }, [members, memberFilter]);
 
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
@@ -992,7 +1002,7 @@ export default function AdminPage() {
               onClick={() => {
                 const csv = [
                   "Prenom,Nom,Email,Ville,Newsletter,Commandes,TotalEUR",
-                  ...members.map(
+                  ...filteredMembers.map(
                     (m) =>
                       `"${m.firstName}","${m.lastName}","${m.email}","${m.city}",${m.newsletter ? "Oui" : "Non"},${m.ordersCount},${m.totalSpent.toFixed(2)}`
                   ),
@@ -1007,8 +1017,42 @@ export default function AdminPage() {
               }}
               className="bg-onesuch-navy text-white text-xs font-bold px-4 py-2 rounded-lg"
             >
-              ⬇ Exporter les e-mails (CSV)
+              ⬇ Exporter la sélection (CSV)
             </button>
+          </div>
+
+          {/* Filtres : Tous / Abonnés newsletter / Clients / Les deux */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: "all", label: `Tous (${members.length})` },
+              {
+                id: "newsletter",
+                label: `Abonnés newsletter (${members.filter((m) => m.newsletter).length})`,
+              },
+              {
+                id: "clients",
+                label: `Clients (${members.filter((m) => m.ordersCount > 0).length})`,
+              },
+              {
+                id: "both",
+                label: `Les deux (${members.filter((m) => m.newsletter && m.ordersCount > 0).length})`,
+              },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() =>
+                  setMemberFilter(f.id as "all" | "newsletter" | "clients" | "both")
+                }
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+                  memberFilter === f.id
+                    ? "bg-onesuch-navy text-white"
+                    : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-50"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
 
           {/* Ajouter manuellement un client */}
@@ -1083,7 +1127,7 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {members.map((m) => (
+              {filteredMembers.map((m) => (
                 <tr key={m.id}>
                   <td className="py-3 px-4 font-bold text-onesuch-navy">{m.firstName} {m.lastName}</td>
                   <td className="py-3 px-4 text-stone-600">{m.email}</td>
