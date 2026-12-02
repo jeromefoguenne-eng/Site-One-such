@@ -87,6 +87,14 @@ export function SiteHeader() {
             href="https://www.facebook.com/onesuch.be"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              fetch("/api/analytics", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type: "social", network: "facebook" }),
+                keepalive: true,
+              }).catch(() => {});
+            }}
             className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white text-stone-700 hover:text-onesuch-navy transition"
             aria-label="Facebook One Such"
             title="Facebook One Such"
@@ -100,6 +108,14 @@ export function SiteHeader() {
             href="https://www.instagram.com/onesuch.be/"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              fetch("/api/analytics", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type: "social", network: "instagram" }),
+                keepalive: true,
+              }).catch(() => {});
+            }}
             className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-stone-300/80 bg-white/80 hover:bg-white text-stone-700 hover:text-onesuch-navy transition"
             aria-label="Instagram One Such"
             title="Instagram One Such"

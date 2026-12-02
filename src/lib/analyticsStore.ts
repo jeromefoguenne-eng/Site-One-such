@@ -6,6 +6,7 @@ export interface AnalyticsData {
   totalVisits: number;
   dailyVisits: Record<string, number>;
   pageViews: Record<string, number>;
+  socialClicks: Record<string, number>;
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -17,6 +18,7 @@ const DEFAULT_ANALYTICS: AnalyticsData = {
   totalVisits: 0,
   dailyVisits: {},
   pageViews: {},
+  socialClicks: { facebook: 0, instagram: 0 },
 };
 
 function ensureDir(dir: string) {
@@ -34,13 +36,23 @@ export function readAnalytics(): AnalyticsData {
           totalVisits: Number(parsed.totalVisits || 0),
           dailyVisits: parsed.dailyVisits || {},
           pageViews: parsed.pageViews || {},
+          socialClicks: {
+            facebook: Number(parsed.socialClicks?.facebook || 0),
+            instagram: Number(parsed.socialClicks?.instagram || 0),
+            ...(parsed.socialClicks || {}),
+          },
         };
       }
     } catch {
       // ignore
     }
   }
-  return { ...DEFAULT_ANALYTICS, dailyVisits: {}, pageViews: {} };
+  return {
+    ...DEFAULT_ANALYTICS,
+    dailyVisits: {},
+    pageViews: {},
+    socialClicks: { facebook: 0, instagram: 0 },
+  };
 }
 
 export function saveAnalytics(data: AnalyticsData): void {
@@ -69,6 +81,14 @@ export function recordVisit(pathname: string): AnalyticsData {
   data.dailyVisits[today] = (data.dailyVisits[today] || 0) + 1;
   data.pageViews[cleanPath] = (data.pageViews[cleanPath] || 0) + 1;
 
+  saveAnalytics(data);
+  return data;
+}
+
+export function recordSocialClick(network: string): AnalyticsData {
+  const data = readAnalytics();
+  const key = (network || "other").trim().toLowerCase();
+  data.socialClicks[key] = (data.socialClicks[key] || 0) + 1;
   saveAnalytics(data);
   return data;
 }

@@ -202,6 +202,14 @@ export default function BlogPage() {
             href="https://www.facebook.com/onesuch.be/videos"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              fetch("/api/analytics", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ type: "social", network: "facebook" }),
+                keepalive: true,
+              }).catch(() => {});
+            }}
             className="inline-block bg-onesuch-navy hover:bg-onesuch-navyDark text-white text-sm font-semibold px-5 py-2.5 rounded-lg"
           >
             {lang === "fr" ? "Voir les vidéos sur Facebook →" : "Watch videos on Facebook →"}

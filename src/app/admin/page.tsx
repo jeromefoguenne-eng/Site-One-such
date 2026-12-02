@@ -88,7 +88,14 @@ export default function AdminPage() {
     todayVisits: number;
     dailyVisits: Record<string, number>;
     pageViews: Record<string, number>;
-  }>({ totalVisits: 0, todayVisits: 0, dailyVisits: {}, pageViews: {} });
+    socialClicks: Record<string, number>;
+  }>({
+    totalVisits: 0,
+    todayVisits: 0,
+    dailyVisits: {},
+    pageViews: {},
+    socialClicks: { facebook: 0, instagram: 0 },
+  });
 
   // Chatbot IA
   const [chatbotConfig, setChatbotConfig] = useState<ChatbotConfig | null>(null);
@@ -133,6 +140,7 @@ export default function AdminPage() {
           todayVisits: anaData.todayVisits || 0,
           dailyVisits: anaData.dailyVisits || {},
           pageViews: anaData.pageViews || {},
+          socialClicks: anaData.socialClicks || { facebook: 0, instagram: 0 },
         });
       }
     } catch {
@@ -899,27 +907,61 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {/* Pages les plus visitées */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
-            <h2 className="text-lg font-extrabold text-onesuch-navy">Pages les plus visitées</h2>
-            {Object.keys(analytics.pageViews).length === 0 ? (
-              <p className="text-sm text-stone-500">Aucune visite enregistrée pour le moment.</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-                {Object.entries(analytics.pageViews)
-                  .sort((a, b) => b[1] - a[1])
-                  .slice(0, 9)
-                  .map(([path, count]) => (
-                    <div
-                      key={path}
-                      className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-onesuch-cream border border-stone-200"
-                    >
-                      <span className="font-semibold text-onesuch-navy truncate">{path}</span>
-                      <span className="font-bold text-stone-700 ml-2">{count}</span>
-                    </div>
-                  ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Pages les plus consultées */}
+            <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+              <h2 className="text-lg font-extrabold text-onesuch-navy">Pages les plus consultées</h2>
+              {Object.keys(analytics.pageViews).length === 0 ? (
+                <p className="text-sm text-stone-500">Aucune visite enregistrée pour le moment.</p>
+              ) : (
+                <div className="divide-y divide-stone-100 text-sm">
+                  {Object.entries(analytics.pageViews)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 12)
+                    .map(([path, count], idx) => (
+                      <div key={path} className="py-2.5 flex items-center justify-between gap-3">
+                        <span className="font-semibold text-onesuch-navy truncate">
+                          {idx + 1}. {path}
+                        </span>
+                        <span className="inline-block bg-onesuch-cream border border-stone-200 text-stone-800 text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0">
+                          {count} vue{count > 1 ? "s" : ""}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            {/* Clics vers les réseaux sociaux */}
+            <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-extrabold text-onesuch-navy">Clics vers les réseaux sociaux</h2>
+                <span className="text-xs font-bold bg-onesuch-navy text-white px-2.5 py-1 rounded-full">
+                  Total :{" "}
+                  {Object.values(analytics.socialClicks || {}).reduce((sum, n) => sum + (n || 0), 0)}
+                </span>
               </div>
-            )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold uppercase text-blue-900">Facebook</p>
+                    <p className="text-xs text-blue-700 mt-0.5">onesuch.be</p>
+                  </div>
+                  <p className="text-2xl font-extrabold text-blue-900">
+                    {analytics.socialClicks?.facebook || 0}
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold uppercase text-pink-900">Instagram</p>
+                    <p className="text-xs text-pink-700 mt-0.5">@onesuch.be</p>
+                  </div>
+                  <p className="text-2xl font-extrabold text-pink-900">
+                    {analytics.socialClicks?.instagram || 0}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
