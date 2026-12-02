@@ -123,26 +123,6 @@ export default function MonComptePage() {
               {loading ? "..." : lang === "fr" ? "Accéder à mon compte" : "Access my account"}
             </button>
           </form>
-
-          <div className="pt-4 border-t border-stone-200 text-xs text-stone-500 space-y-2">
-            <p className="font-semibold">Comptes démo avec commandes :</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => loginWithEmail("camille.dupont@example.be")}
-                className="px-3 py-1.5 rounded-lg bg-onesuch-cream border border-stone-300 font-semibold text-onesuch-navy"
-              >
-                camille.dupont@example.be
-              </button>
-              <button
-                type="button"
-                onClick={() => loginWithEmail("thomas.laurent@example.be")}
-                className="px-3 py-1.5 rounded-lg bg-onesuch-cream border border-stone-300 font-semibold text-onesuch-navy"
-              >
-                thomas.laurent@example.be
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     );

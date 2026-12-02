@@ -22,6 +22,7 @@ export async function GET(req: Request) {
   const orders = readOrders();
   const baseMembers = getMembers();
   const seenEmails = new Set(baseMembers.map((m) => m.email.toLowerCase()));
+  const activeBase = baseMembers.filter((m) => !(m as Member & { deleted?: boolean }).deleted);
 
   // Inclure aussi les e-mails issus des commandes qui ne seraient pas encore dans members.json
   const orderOnlyMembers: Member[] = [];
@@ -41,7 +42,7 @@ export async function GET(req: Request) {
     }
   }
 
-  const members = [...orderOnlyMembers, ...baseMembers].map((m) => {
+  const members = [...orderOnlyMembers, ...activeBase].map((m) => {
     const mOrders = orders.filter((o) => o.customer.email.toLowerCase() === m.email.toLowerCase());
     return {
       ...m,
@@ -113,5 +114,46 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ member });
   } catch {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  if (req.headers.get("x-admin-password") !== ADMIN_PWD) {
+    return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
+  }
+  try {
+    const body = await req.json().catch(() => ({}));
+    const targetId = String(body.id || "").trim();
+    const targetEmail = String(body.email || "").trim().toLowerCase();
+    if (!targetId && !targetEmail) {
+      return NextResponse.json({ error: "ID ou e-mail requis." }, { status: 400 });
+    }
+
+    const members = getMembers().filter((m) => {
+      if (targetId && m.id === targetId) return false;
+      if (targetEmail && m.email.toLowerCase() === targetEmail) return false;
+      return true;
+    });
+
+    if (targetEmail) {
+      const hasOrders = readOrders().some((o) => o.customer.email.toLowerCase() === targetEmail);
+      if (hasOrders) {
+        (members as Array<Member & { deleted?: boolean }>).push({
+          id: `deleted-${Date.now()}`,
+          firstName: "",
+          lastName: "",
+          email: targetEmail,
+          city: "",
+          joinedAt: "",
+          newsletter: false,
+          deleted: true,
+        });
+      }
+    }
+
+    saveMembers(members);
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Erreur lors de la suppression." }, { status: 400 });
   }
 }

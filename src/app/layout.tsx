@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Chatbot } from "@/components/Chatbot";
+import { VisitTracker } from "@/components/VisitTracker";
 
 export const metadata: Metadata = {
   title: "One Such — Création belge, Originalité, Good vibes",
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CartProvider>
             <WishlistProvider>
               <SiteHeader />
+              <VisitTracker />
               <main className="flex-1">{children}</main>
               <SiteFooter />
               <CartDrawer />

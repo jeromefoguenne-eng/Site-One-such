@@ -26,7 +26,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 
 const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 
-type AdminTab = "orders" | "products" | "blog" | "members" | "chatbot";
+type AdminTab = "orders" | "products" | "blog" | "members" | "stats" | "chatbot";
 
 interface MemberWithStats extends Member {
   ordersCount: number;
@@ -73,6 +73,22 @@ export default function AdminPage() {
 
   // Members
   const [members, setMembers] = useState<MemberWithStats[]>([]);
+  const [memberDraft, setMemberDraft] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    city: "Liège",
+    newsletter: true,
+  });
+  const [memberMsg, setMemberMsg] = useState<string | null>(null);
+
+  // Analytics
+  const [analytics, setAnalytics] = useState<{
+    totalVisits: number;
+    todayVisits: number;
+    dailyVisits: Record<string, number>;
+    pageViews: Record<string, number>;
+  }>({ totalVisits: 0, todayVisits: 0, dailyVisits: {}, pageViews: {} });
 
   // Chatbot IA
   const [chatbotConfig, setChatbotConfig] = useState<ChatbotConfig | null>(null);
@@ -83,12 +99,13 @@ export default function AdminPage() {
     setLoading(true);
     setError(null);
     try {
-      const [ordRes, prodRes, blogRes, memRes, chatRes] = await Promise.all([
+      const [ordRes, prodRes, blogRes, memRes, chatRes, anaRes] = await Promise.all([
         fetch("/api/orders", { headers: { "x-admin-password": pwd } }),
         fetch("/api/products"),
         fetch("/api/blog"),
         fetch("/api/members", { headers: { "x-admin-password": pwd } }),
         fetch("/api/chatbot-config"),
+        fetch("/api/analytics", { headers: { "x-admin-password": pwd } }),
       ]);
       if (!ordRes.ok) {
         const d = await ordRes.json();
@@ -101,6 +118,7 @@ export default function AdminPage() {
       const blogData = await blogRes.json();
       const memData = await memRes.json();
       const chatData = await chatRes.json();
+      const anaData = anaRes.ok ? await anaRes.json() : null;
 
       setAuthedPwd(pwd);
       setOrders(ordData.orders || []);
@@ -109,6 +127,14 @@ export default function AdminPage() {
       setPosts(blogData.posts || []);
       setMembers(memData.members || []);
       if (chatData.config) setChatbotConfig(chatData.config);
+      if (anaData) {
+        setAnalytics({
+          totalVisits: anaData.totalVisits || 0,
+          todayVisits: anaData.todayVisits || 0,
+          dailyVisits: anaData.dailyVisits || {},
+          pageViews: anaData.pageViews || {},
+        });
+      }
     } catch {
       setError("Erreur de chargement.");
     } finally {
@@ -272,9 +298,80 @@ export default function AdminPage() {
   const stats = useMemo(() => {
     const valid = orders.filter((o) => o.status !== "Annulée");
     const revenue = valid.reduce((s, o) => s + o.amount, 0);
+    const paidOrders = valid.filter((o) => o.paymentStatus === "Payé");
+    const paidRevenue = paidOrders.reduce((s, o) => s + o.amount, 0);
     const pending = orders.filter((o) => o.status === "En attente" || o.status === "En préparation").length;
-    return { revenue, count: orders.length, pending, membersCount: members.length };
+    return {
+      revenue,
+      paidRevenue,
+      paidCount: paidOrders.length,
+      unpaidCount: valid.length - paidOrders.length,
+      count: orders.length,
+      pending,
+      membersCount: members.length,
+    };
   }, [orders, members]);
+
+  const productOrderStats = useMemo(() => {
+    const map = new Map<
+      string,
+      { slug: string; title: string; brand: string; qty: number; revenue: number }
+    >();
+    for (const p of products) {
+      map.set(p.slug, { slug: p.slug, title: p.title, brand: p.brand, qty: 0, revenue: 0 });
+    }
+    for (const o of orders) {
+      if (o.status === "Annulée") continue;
+      for (const it of o.items) {
+        const existing = map.get(it.slug) || {
+          slug: it.slug,
+          title: it.title,
+          brand: it.brand,
+          qty: 0,
+          revenue: 0,
+        };
+        existing.qty += it.qty;
+        existing.revenue += it.price * it.qty;
+        map.set(it.slug, existing);
+      }
+    }
+    const all = Array.from(map.values());
+    const mostOrdered = [...all].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 10);
+    const leastOrdered = [...all].sort((a, b) => a.qty - b.qty || a.revenue - b.revenue).slice(0, 10);
+    return { mostOrdered, leastOrdered };
+  }, [orders, products]);
+
+  const handleAddMember = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!authedPwd || !memberDraft.email.trim()) return;
+    setMemberMsg(null);
+    const res = await fetch("/api/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(memberDraft),
+    });
+    if (res.ok) {
+      setMemberMsg("Client ajouté avec succès !");
+      setMemberDraft({ firstName: "", lastName: "", email: "", city: "Liège", newsletter: true });
+      loadAll(authedPwd);
+    } else {
+      const d = await res.json().catch(() => ({}));
+      setMemberMsg(d.error || "Erreur lors de l'ajout.");
+    }
+  };
+
+  const handleDeleteMember = async (m: MemberWithStats) => {
+    if (!authedPwd) return;
+    const res = await fetch("/api/members", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "x-admin-password": authedPwd },
+      body: JSON.stringify({ id: m.id, email: m.email }),
+    });
+    if (res.ok) {
+      setMembers((prev) => prev.filter((item) => item.id !== m.id && item.email.toLowerCase() !== m.email.toLowerCase()));
+      setMemberMsg(`Client ${m.email} supprimé.`);
+    }
+  };
 
   if (!authedPwd) {
     return (
@@ -338,7 +435,12 @@ export default function AdminPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="bg-white border border-stone-200 rounded-xl p-5">
+          <p className="text-xs font-semibold text-stone-500">Visites du site</p>
+          <p className="text-2xl font-extrabold text-onesuch-navy mt-1">{analytics.totalVisits}</p>
+          <p className="text-[11px] text-stone-500 mt-0.5">Aujourd&apos;hui : {analytics.todayVisits}</p>
+        </div>
         <div className="bg-white border border-stone-200 rounded-xl p-5">
           <p className="text-xs font-semibold text-stone-500">Chiffre d&apos;affaires</p>
           <p className="text-2xl font-extrabold text-onesuch-navy mt-1">{fmt(stats.revenue)}</p>
@@ -361,6 +463,7 @@ export default function AdminPage() {
       <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
         {[
           { id: "orders", label: `Commandes (${orders.length})` },
+          { id: "stats", label: "Statistiques" },
           { id: "products", label: `Boutique & Import (${products.length})` },
           { id: "blog", label: `Blog & Newsletter (${posts.length})` },
           { id: "members", label: `Clients / Membres (${members.length})` },
@@ -714,6 +817,113 @@ export default function AdminPage() {
         </div>
       )}
 
+      {/* ONGLET STATISTIQUES */}
+      {tab === "stats" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-stone-200 rounded-xl p-5">
+              <p className="text-xs font-semibold text-stone-500">Total des visites</p>
+              <p className="text-3xl font-extrabold text-onesuch-navy mt-1">{analytics.totalVisits}</p>
+              <p className="text-xs text-stone-500 mt-1">Aujourd&apos;hui : {analytics.todayVisits}</p>
+            </div>
+            <div className="bg-white border border-stone-200 rounded-xl p-5">
+              <p className="text-xs font-semibold text-stone-500">Commandes totales</p>
+              <p className="text-3xl font-extrabold text-onesuch-navy mt-1">{stats.count}</p>
+              <p className="text-xs text-stone-500 mt-1">
+                {stats.paidCount} payée(s) · {stats.unpaidCount} en attente
+              </p>
+            </div>
+            <div className="bg-white border border-stone-200 rounded-xl p-5">
+              <p className="text-xs font-semibold text-stone-500">CA encaissé (Payé)</p>
+              <p className="text-3xl font-extrabold text-emerald-700 mt-1">{fmt(stats.paidRevenue)}</p>
+              <p className="text-xs text-stone-500 mt-1">Sur {fmt(stats.revenue)} brut</p>
+            </div>
+            <div className="bg-white border border-stone-200 rounded-xl p-5">
+              <p className="text-xs font-semibold text-stone-500">Catalogue actif</p>
+              <p className="text-3xl font-extrabold text-onesuch-navy mt-1">{products.length}</p>
+              <p className="text-xs text-stone-500 mt-1">{members.length} clients / contacts</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Articles les plus commandés */}
+            <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+              <h2 className="text-lg font-extrabold text-onesuch-navy">Articles les plus commandés</h2>
+              <div className="divide-y divide-stone-100 text-sm">
+                {productOrderStats.mostOrdered.map((item, idx) => (
+                  <div key={item.slug} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-stone-900 truncate">
+                        {idx + 1}. {item.title}
+                      </p>
+                      <p className="text-xs text-stone-500">{item.brand}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                        {item.qty} vendu{item.qty > 1 ? "s" : ""}
+                      </span>
+                      <p className="text-xs text-stone-500 mt-0.5">{fmt(item.revenue)}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Articles les moins commandés */}
+            <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+              <h2 className="text-lg font-extrabold text-onesuch-navy">Articles les moins commandés</h2>
+              <div className="divide-y divide-stone-100 text-sm">
+                {productOrderStats.leastOrdered.map((item, idx) => (
+                  <div key={item.slug} className="py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-stone-900 truncate">
+                        {idx + 1}. {item.title}
+                      </p>
+                      <p className="text-xs text-stone-500">{item.brand}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span
+                        className={`inline-block text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                          item.qty === 0
+                            ? "bg-stone-100 text-stone-600"
+                            : "bg-amber-100 text-amber-800"
+                        }`}
+                      >
+                        {item.qty} vendu{item.qty > 1 ? "s" : ""}
+                      </span>
+                      <p className="text-xs text-stone-500 mt-0.5">{fmt(item.revenue)}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Pages les plus visitées */}
+          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+            <h2 className="text-lg font-extrabold text-onesuch-navy">Pages les plus visitées</h2>
+            {Object.keys(analytics.pageViews).length === 0 ? (
+              <p className="text-sm text-stone-500">Aucune visite enregistrée pour le moment.</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                {Object.entries(analytics.pageViews)
+                  .sort((a, b) => b[1] - a[1])
+                  .slice(0, 9)
+                  .map(([path, count]) => (
+                    <div
+                      key={path}
+                      className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-onesuch-cream border border-stone-200"
+                    >
+                      <span className="font-semibold text-onesuch-navy truncate">{path}</span>
+                      <span className="font-bold text-stone-700 ml-2">{count}</span>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ONGLET MEMBRES / CLIENTS */}
       {tab === "members" && (
         <div className="space-y-4">
@@ -750,8 +960,66 @@ export default function AdminPage() {
             </button>
           </div>
 
+          {/* Ajouter manuellement un client */}
+          <form
+            onSubmit={handleAddMember}
+            className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-bold text-onesuch-navy text-sm">Ajouter un client / membre manuellement</h3>
+              {memberMsg && <span className="text-xs font-semibold text-emerald-700">{memberMsg}</span>}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+              <input
+                type="text"
+                placeholder="Prénom"
+                value={memberDraft.firstName}
+                onChange={(e) => setMemberDraft({ ...memberDraft, firstName: e.target.value })}
+                className="px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              />
+              <input
+                type="text"
+                placeholder="Nom"
+                value={memberDraft.lastName}
+                onChange={(e) => setMemberDraft({ ...memberDraft, lastName: e.target.value })}
+                className="px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              />
+              <input
+                type="email"
+                required
+                placeholder="E-mail *"
+                value={memberDraft.email}
+                onChange={(e) => setMemberDraft({ ...memberDraft, email: e.target.value })}
+                className="px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              />
+              <input
+                type="text"
+                placeholder="Ville"
+                value={memberDraft.city}
+                onChange={(e) => setMemberDraft({ ...memberDraft, city: e.target.value })}
+                className="px-3 py-2 border border-stone-300 rounded-lg text-sm"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <label className="flex items-center gap-1.5 text-xs text-stone-700">
+                  <input
+                    type="checkbox"
+                    checked={memberDraft.newsletter}
+                    onChange={(e) => setMemberDraft({ ...memberDraft, newsletter: e.target.checked })}
+                  />
+                  Newsletter
+                </label>
+                <button
+                  type="submit"
+                  className="bg-onesuch-navy hover:bg-onesuch-navyDark text-white text-xs font-bold px-4 py-2 rounded-lg"
+                >
+                  + Ajouter
+                </button>
+              </div>
+            </div>
+          </form>
+
           <div className="bg-white border border-stone-200 rounded-xl overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[700px] text-left text-sm">
             <thead className="bg-onesuch-cream border-b border-stone-200 text-xs uppercase text-stone-600">
               <tr>
                 <th className="py-3 px-4">Membre</th>
@@ -760,6 +1028,7 @@ export default function AdminPage() {
                 <th className="py-3 px-4">Newsletter</th>
                 <th className="py-3 px-4">Commandes</th>
                 <th className="py-3 px-4">Total dépensé</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -771,6 +1040,15 @@ export default function AdminPage() {
                   <td className="py-3 px-4">{m.newsletter ? "✓ Inscrit" : "—"}</td>
                   <td className="py-3 px-4 font-semibold">{m.ordersCount}</td>
                   <td className="py-3 px-4 font-bold">{fmt(m.totalSpent)}</td>
+                  <td className="py-3 px-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMember(m)}
+                      className="text-xs font-bold text-rose-600 hover:text-rose-800 border border-rose-200 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
+                    >
+                      Supprimer
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
