@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBlogPosts, saveBlogPosts, type BlogPost } from "@/lib/store";
+import { getBlogPostsAsync, saveBlogPostsAsync, type BlogPost } from "@/lib/store";
 
 const ADMIN_PWD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
@@ -88,13 +88,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: data?.error?.message || "Erreur Graph API Meta" }, { status: res.status });
   }
 
-  const existing = getBlogPosts();
+  const existing = await getBlogPostsAsync();
   const existingIds = new Set(existing.map((p) => p.id));
   const incoming = ((data.data || []) as FbPost[]).map(toBlogPost);
   const added = incoming.filter((p) => !existingIds.has(p.id));
 
   if (added.length > 0) {
-    saveBlogPosts([...added, ...existing]);
+    await saveBlogPostsAsync([...added, ...existing]);
   }
 
   return NextResponse.json({ ok: true, added: added.length, total: existing.length + added.length });
@@ -121,7 +121,8 @@ export async function POST(req: Request) {
       : undefined,
   });
 
-  const existing = getBlogPosts().filter((p) => p.id !== post.id);
-  saveBlogPosts([post, ...existing]);
+  const currentPosts = await getBlogPostsAsync();
+  const existing = currentPosts.filter((p) => p.id !== post.id);
+  await saveBlogPostsAsync([post, ...existing]);
   return NextResponse.json({ ok: true, post });
 }

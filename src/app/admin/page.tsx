@@ -90,12 +90,14 @@ export default function AdminPage() {
     dailyVisits: Record<string, number>;
     pageViews: Record<string, number>;
     socialClicks: Record<string, number>;
+    persistenceBackend?: "redis" | "github" | "local";
   }>({
     totalVisits: 0,
     todayVisits: 0,
     dailyVisits: {},
     pageViews: {},
     socialClicks: { facebook: 0, instagram: 0 },
+    persistenceBackend: "local",
   });
 
   // Chatbot IA
@@ -142,6 +144,7 @@ export default function AdminPage() {
           dailyVisits: anaData.dailyVisits || {},
           pageViews: anaData.pageViews || {},
           socialClicks: anaData.socialClicks || { facebook: 0, instagram: 0 },
+          persistenceBackend: anaData.persistenceBackend || "local",
         });
       }
     } catch {
@@ -460,12 +463,27 @@ export default function AdminPage() {
           <h1 className="text-3xl font-extrabold text-onesuch-navy">Tableau de bord Admin</h1>
           <p className="text-sm text-stone-600">Gestion complète One Such (Commandes, E-shop, Blog/Newsletter, Clients)</p>
         </div>
-        <button
-          onClick={() => loadAll(authedPwd)}
-          className="px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"
-        >
-          ↻ Actualiser
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
+              analytics.persistenceBackend === "local"
+                ? "bg-amber-50 text-amber-800 border-amber-200"
+                : "bg-emerald-50 text-emerald-800 border-emerald-200"
+            }`}
+          >
+            {analytics.persistenceBackend === "redis"
+              ? "● Base Cloud active (Redis/KV)"
+              : analytics.persistenceBackend === "github"
+                ? "● Base Cloud active (GitHub)"
+                : "○ Mode local (/tmp) — Ajoutez Upstash Redis ou GITHUB_TOKEN sur Vercel"}
+          </span>
+          <button
+            onClick={() => loadAll(authedPwd)}
+            className="px-4 py-2 rounded-lg border border-stone-300 bg-white text-sm font-semibold hover:bg-stone-50"
+          >
+            ↻ Actualiser
+          </button>
+        </div>
       </div>
 
       {/* KPIs */}

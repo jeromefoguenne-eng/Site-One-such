@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getMembers, saveMembers } from "@/lib/store";
+import { getMembersAsync, saveMembersAsync } from "@/lib/store";
 
 export async function POST(req: Request) {
   const { email } = (await req.json()) as { email?: string };
@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Adresse e-mail invalide." }, { status: 400 });
   }
 
-  const members = getMembers();
+  const members = await getMembersAsync();
   const existing = members.find((m) => m.email.toLowerCase() === clean);
   if (existing) {
     existing.newsletter = true;
@@ -23,6 +23,6 @@ export async function POST(req: Request) {
       newsletter: true,
     });
   }
-  saveMembers(members);
+  await saveMembersAsync(members);
   return NextResponse.json({ ok: true });
 }

@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { readOrders, updateOrderStatus, deleteOrder, type OrderStatus, type PaymentStatus } from "@/lib/ordersStore";
+import {
+  readOrdersAsync,
+  updateOrderStatusAsync,
+  deleteOrderAsync,
+  type OrderStatus,
+  type PaymentStatus,
+} from "@/lib/ordersStore";
 
 const EXPECTED_PASSWORD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
@@ -12,7 +18,7 @@ export async function GET(req: Request) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: "Mot de passe admin invalide." }, { status: 401 });
   }
-  const orders = readOrders();
+  const orders = await readOrdersAsync();
   return NextResponse.json({ orders });
 }
 
@@ -26,7 +32,7 @@ export async function PATCH(req: Request) {
       status: OrderStatus;
       paymentStatus?: PaymentStatus;
     };
-    const updated = updateOrderStatus(id, status, paymentStatus);
+    const updated = await updateOrderStatusAsync(id, status, paymentStatus);
     if (!updated) {
       return NextResponse.json({ error: "Commande introuvable." }, { status: 404 });
     }
@@ -46,7 +52,7 @@ export async function DELETE(req: Request) {
     if (!id) {
       return NextResponse.json({ error: "ID de commande requis." }, { status: 400 });
     }
-    const ok = deleteOrder(id);
+    const ok = await deleteOrderAsync(id);
     if (!ok) {
       return NextResponse.json({ error: "Commande introuvable." }, { status: 404 });
     }

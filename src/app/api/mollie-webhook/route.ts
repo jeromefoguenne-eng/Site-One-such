@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { markOrderPaidByMollieId } from "@/lib/ordersStore";
+import { markOrderPaidByMollieIdAsync } from "@/lib/ordersStore";
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const payment = await res.json();
 
     if (res.ok && payment?.status === "paid") {
-      markOrderPaidByMollieId(paymentId, payment?.metadata?.orderId);
+      await markOrderPaidByMollieIdAsync(paymentId, payment?.metadata?.orderId);
     }
 
     return NextResponse.json({ ok: true });

@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { getBlogPosts, saveBlogPosts, type BlogPost } from "@/lib/store";
+import { getBlogPostsAsync, saveBlogPostsAsync, type BlogPost } from "@/lib/store";
 
 const ADMIN_PWD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
 export async function GET() {
-  return NextResponse.json({ posts: getBlogPosts() });
+  const posts = await getBlogPostsAsync();
+  return NextResponse.json({ posts });
 }
 
 export async function POST(req: Request) {
@@ -32,8 +33,8 @@ export async function POST(req: Request) {
     sentAsNewsletter: Boolean(body.sentAsNewsletter),
   };
 
-  const posts = getBlogPosts();
+  const posts = await getBlogPostsAsync();
   posts.unshift(post);
-  saveBlogPosts(posts);
+  await saveBlogPostsAsync(posts);
   return NextResponse.json({ post });
 }

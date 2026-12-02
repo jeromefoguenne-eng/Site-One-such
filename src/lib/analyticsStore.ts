@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
+import { cloudReadJson, cloudWriteJson } from "@/lib/cloudDb";
 
 export interface AnalyticsData {
   totalVisits: number;
@@ -90,5 +91,34 @@ export function recordSocialClick(network: string): AnalyticsData {
   const key = (network || "other").trim().toLowerCase();
   data.socialClicks[key] = (data.socialClicks[key] || 0) + 1;
   saveAnalytics(data);
+  return data;
+}
+
+export async function readAnalyticsAsync(): Promise<AnalyticsData> {
+  return cloudReadJson<AnalyticsData>("analytics", () => readAnalytics());
+}
+
+export async function saveAnalyticsAsync(data: AnalyticsData): Promise<void> {
+  return cloudWriteJson("analytics", data, saveAnalytics);
+}
+
+export async function recordVisitAsync(pathname: string): Promise<AnalyticsData> {
+  const data = await readAnalyticsAsync();
+  const cleanPath = (pathname || "/").split("?")[0] || "/";
+  const today = new Date().toISOString().slice(0, 10);
+
+  data.totalVisits += 1;
+  data.dailyVisits[today] = (data.dailyVisits[today] || 0) + 1;
+  data.pageViews[cleanPath] = (data.pageViews[cleanPath] || 0) + 1;
+
+  await saveAnalyticsAsync(data);
+  return data;
+}
+
+export async function recordSocialClickAsync(network: string): Promise<AnalyticsData> {
+  const data = await readAnalyticsAsync();
+  const key = (network || "other").trim().toLowerCase();
+  data.socialClicks[key] = (data.socialClicks[key] || 0) + 1;
+  await saveAnalyticsAsync(data);
   return data;
 }

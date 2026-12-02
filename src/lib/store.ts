@@ -2,6 +2,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { PRODUCTS, type Product } from "@/data/products";
+import { cloudReadJson, cloudWriteJson } from "@/lib/cloudDb";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const TMP_DIR = path.join(os.tmpdir(), "onesuch-data");
@@ -204,4 +205,32 @@ export function getMembers(): Member[] {
 }
 export function saveMembers(members: Member[]) {
   writeJson("members.json", members);
+}
+
+export async function getProductsAsync(): Promise<Product[]> {
+  return cloudReadJson<Product[]>("products", () => getProducts());
+}
+export async function saveProductsAsync(products: Product[]): Promise<void> {
+  return cloudWriteJson("products", products, saveProducts);
+}
+
+export async function getBlogPostsAsync(): Promise<BlogPost[]> {
+  return cloudReadJson<BlogPost[]>("blog", () => getBlogPosts());
+}
+export async function saveBlogPostsAsync(posts: BlogPost[]): Promise<void> {
+  return cloudWriteJson("blog", posts, saveBlogPosts);
+}
+
+export async function getEventsAsync(): Promise<StoreEvent[]> {
+  return cloudReadJson<StoreEvent[]>("events", () => getEvents());
+}
+export async function saveEventsAsync(events: StoreEvent[]): Promise<void> {
+  return cloudWriteJson("events", events, saveEvents);
+}
+
+export async function getMembersAsync(): Promise<Member[]> {
+  return cloudReadJson<Member[]>("members", () => getMembers());
+}
+export async function saveMembersAsync(members: Member[]): Promise<void> {
+  return cloudWriteJson("members", members, saveMembers);
 }

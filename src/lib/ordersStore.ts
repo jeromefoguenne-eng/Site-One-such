@@ -1,6 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { cloudReadJson, cloudWriteJson } from "@/lib/cloudDb";
 
 export type OrderStatus =
   | "En attente"
@@ -219,5 +220,59 @@ export function deleteOrder(id: string): boolean {
   const filtered = orders.filter((o) => o.id !== id);
   if (filtered.length === orders.length) return false;
   saveOrders(filtered);
+  return true;
+}
+
+export async function readOrdersAsync(): Promise<Order[]> {
+  return cloudReadJson<Order[]>("orders", () => readOrders());
+}
+
+export async function saveOrdersAsync(orders: Order[]): Promise<void> {
+  return cloudWriteJson("orders", orders, saveOrders);
+}
+
+export async function addOrderAsync(order: Order): Promise<Order> {
+  const orders = await readOrdersAsync();
+  orders.unshift(order);
+  await saveOrdersAsync(orders);
+  return order;
+}
+
+export async function updateOrderStatusAsync(
+  id: string,
+  status: OrderStatus,
+  paymentStatus?: PaymentStatus
+): Promise<Order | null> {
+  const orders = await readOrdersAsync();
+  const idx = orders.findIndex((o) => o.id === id);
+  if (idx === -1) return null;
+  orders[idx].status = status;
+  if (paymentStatus) orders[idx].paymentStatus = paymentStatus;
+  await saveOrdersAsync(orders);
+  return orders[idx];
+}
+
+export async function markOrderPaidByMollieIdAsync(
+  mollieId: string,
+  orderId?: string
+): Promise<Order | null> {
+  const orders = await readOrdersAsync();
+  const idx = orders.findIndex(
+    (o) => (mollieId && o.mollieId === mollieId) || (orderId && o.id === orderId)
+  );
+  if (idx === -1) return null;
+  orders[idx].paymentStatus = "Payé";
+  if (orders[idx].status === "En attente") {
+    orders[idx].status = "En préparation";
+  }
+  await saveOrdersAsync(orders);
+  return orders[idx];
+}
+
+export async function deleteOrderAsync(id: string): Promise<boolean> {
+  const orders = await readOrdersAsync();
+  const filtered = orders.filter((o) => o.id !== id);
+  if (filtered.length === orders.length) return false;
+  await saveOrdersAsync(filtered);
   return true;
 }

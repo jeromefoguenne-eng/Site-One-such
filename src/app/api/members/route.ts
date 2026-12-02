@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getMembers, saveMembers, type Member } from "@/lib/store";
-import { readOrders } from "@/lib/ordersStore";
+import { getMembersAsync, saveMembersAsync, type Member } from "@/lib/store";
+import { readOrdersAsync } from "@/lib/ordersStore";
 
 const ADMIN_PWD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
@@ -10,17 +10,20 @@ export async function GET(req: Request) {
 
   if (email) {
     const clean = email.trim().toLowerCase();
-    const member = getMembers().find((m) => m.email.toLowerCase() === clean) || null;
-    const orders = readOrders().filter((o) => o.customer.email.toLowerCase() === clean);
-    return NextResponse.json({ member, orders });
+    const [members, orders] = await Promise.all([getMembersAsync(), readOrdersAsync()]);
+    const member =
+      members.find(
+        (m) => m.email.toLowerCase() === clean && !(m as Member & { deleted?: boolean }).deleted
+      ) || null;
+    const memberOrders = orders.filter((o) => o.customer.email.toLowerCase() === clean);
+    return NextResponse.json({ member, orders: memberOrders });
   }
 
   if (req.headers.get("x-admin-password") !== ADMIN_PWD) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
 
-  const orders = readOrders();
-  const baseMembers = getMembers();
+  const [orders, baseMembers] = await Promise.all([readOrdersAsync(), getMembersAsync()]);
   const seenEmails = new Set(baseMembers.map((m) => m.email.toLowerCase()));
   const activeBase = baseMembers.filter((m) => !(m as Member & { deleted?: boolean }).deleted);
 
@@ -61,7 +64,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "E-mail requis." }, { status: 400 });
   }
 
-  const members = getMembers();
+  const members = await getMembersAsync();
   let member = members.find((m) => m.email.toLowerCase() === email);
   if (!member) {
     member = {
@@ -75,10 +78,18 @@ export async function POST(req: Request) {
       favorites: Array.isArray(body.favorites) ? body.favorites.map(String) : [],
     };
     members.unshift(member);
-    saveMembers(members);
+    await saveMembersAsync(members);
+  } else if ((member as Member & { deleted?: boolean }).deleted) {
+    (member as Member & { deleted?: boolean }).deleted = false;
+    member.firstName = body.firstName || member.firstName || "Client";
+    member.lastName = body.lastName || member.lastName || "One Such";
+    member.city = body.city || member.city || "Liège";
+    member.newsletter = Boolean(body.newsletter ?? member.newsletter);
+    await saveMembersAsync(members);
   }
 
-  const orders = readOrders().filter((o) => o.customer.email.toLowerCase() === email);
+  const allOrders = await readOrdersAsync();
+  const orders = allOrders.filter((o) => o.customer.email.toLowerCase() === email);
   return NextResponse.json({ member, orders });
 }
 
@@ -93,7 +104,7 @@ export async function PATCH(req: Request) {
       ? Array.from(new Set(body.favorites.map(String)))
       : [];
 
-    const members = getMembers();
+    const members = await getMembersAsync();
     let member = members.find((m) => m.email.toLowerCase() === email);
     if (!member) {
       member = {
@@ -110,7 +121,7 @@ export async function PATCH(req: Request) {
     } else {
       member.favorites = favorites;
     }
-    saveMembers(members);
+    await saveMembersAsync(members);
     return NextResponse.json({ member });
   } catch {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
@@ -129,14 +140,16 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: "ID ou e-mail requis." }, { status: 400 });
     }
 
-    const members = getMembers().filter((m) => {
+    const allMembers = await getMembersAsync();
+    const members = allMembers.filter((m) => {
       if (targetId && m.id === targetId) return false;
       if (targetEmail && m.email.toLowerCase() === targetEmail) return false;
       return true;
     });
 
     if (targetEmail) {
-      const hasOrders = readOrders().some((o) => o.customer.email.toLowerCase() === targetEmail);
+      const allOrders = await readOrdersAsync();
+      const hasOrders = allOrders.some((o) => o.customer.email.toLowerCase() === targetEmail);
       if (hasOrders) {
         (members as Array<Member & { deleted?: boolean }>).push({
           id: `deleted-${Date.now()}`,
@@ -151,7 +164,7 @@ export async function DELETE(req: Request) {
       }
     }
 
-    saveMembers(members);
+    await saveMembersAsync(members);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Erreur lors de la suppression." }, { status: 400 });

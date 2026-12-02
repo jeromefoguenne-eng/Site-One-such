@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
-import { getEvents, saveEvents, type StoreEvent } from "@/lib/store";
+import { getEventsAsync, saveEventsAsync, type StoreEvent } from "@/lib/store";
 
 const ADMIN_PWD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
 export async function GET() {
-  return NextResponse.json({ events: getEvents() });
+  const events = await getEventsAsync();
+  return NextResponse.json({ events });
 }
 
 export async function POST(req: Request) {
@@ -22,8 +23,8 @@ export async function POST(req: Request) {
     descriptionFr: body.descriptionFr || "",
     descriptionEn: body.descriptionEn || body.descriptionFr || "",
   };
-  const events = getEvents();
+  const events = await getEventsAsync();
   events.unshift(evt);
-  saveEvents(events);
+  await saveEventsAsync(events);
   return NextResponse.json({ event: evt });
 }

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { getProducts, saveProducts } from "@/lib/store";
+import { getProductsAsync, saveProductsAsync } from "@/lib/store";
 import type { Product } from "@/data/products";
 
 const ADMIN_PWD = process.env.ADMIN_PASSWORD || "onesuch2026";
 
 export async function GET() {
-  return NextResponse.json({ products: getProducts() });
+  const products = await getProductsAsync();
+  return NextResponse.json({ products });
 }
 
 export async function POST(req: Request) {
@@ -35,10 +36,10 @@ export async function POST(req: Request) {
     sizes: body.sizes?.length ? body.sizes : body.category === "Vêtements" ? ["XS", "S", "M", "L", "XL"] : ["Unique"],
   };
 
-  const list = getProducts();
+  const list = await getProductsAsync();
   const filtered = list.filter((p) => p.slug !== slug);
   filtered.unshift(newProduct);
-  saveProducts(filtered);
+  await saveProductsAsync(filtered);
 
   return NextResponse.json({ product: newProduct });
 }
@@ -48,7 +49,8 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   }
   const { slug } = (await req.json()) as { slug: string };
-  const list = getProducts().filter((p) => p.slug !== slug);
-  saveProducts(list);
+  const current = await getProductsAsync();
+  const list = current.filter((p) => p.slug !== slug);
+  await saveProductsAsync(list);
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { addOrder, readOrders, saveOrders } from "@/lib/ordersStore";
-import { getMembers, saveMembers } from "@/lib/store";
+import { addOrderAsync, readOrdersAsync, saveOrdersAsync } from "@/lib/ordersStore";
+import { getMembersAsync, saveMembersAsync } from "@/lib/store";
 
 export async function POST(req: Request) {
   try {
@@ -10,7 +10,7 @@ export async function POST(req: Request) {
 
     const email = String(body.customer?.email || "").trim().toLowerCase();
     if (email) {
-      const members = getMembers();
+      const members = await getMembersAsync();
       if (!members.some((m) => m.email.toLowerCase() === email)) {
         members.unshift({
           id: `mem-${Date.now()}`,
@@ -22,12 +22,12 @@ export async function POST(req: Request) {
           newsletter: false,
           favorites: [],
         });
-        saveMembers(members);
+        await saveMembersAsync(members);
       }
     }
 
     // Toujours créée "en attente de paiement" tant que le paiement réel n'est pas confirmé
-    addOrder({
+    await addOrderAsync({
       id: orderId,
       createdAt: new Date().toISOString(),
       status: "En attente",
@@ -83,11 +83,11 @@ export async function POST(req: Request) {
 
     // Enregistrer l'identifiant Mollie pour le webhook
     if (data?.id) {
-      const orders = readOrders();
+      const orders = await readOrdersAsync();
       const idx = orders.findIndex((o) => o.id === orderId);
       if (idx !== -1) {
         orders[idx].mollieId = data.id;
-        saveOrders(orders);
+        await saveOrdersAsync(orders);
       }
     }
 
