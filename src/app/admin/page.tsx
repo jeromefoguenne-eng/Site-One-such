@@ -36,7 +36,7 @@ interface MemberWithStats extends Member {
 export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authedPwd, setAuthedPwd] = useState<string | null>(null);
-  const [tab, setTab] = useState<AdminTab>("orders");
+  const [tab, setTab] = useState<AdminTab>("stats");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -443,11 +443,20 @@ export default function AdminPage() {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div className="bg-white border border-stone-200 rounded-xl p-5">
           <p className="text-xs font-semibold text-stone-500">Visites du site</p>
           <p className="text-2xl font-extrabold text-onesuch-navy mt-1">{analytics.totalVisits}</p>
           <p className="text-[11px] text-stone-500 mt-0.5">Aujourd&apos;hui : {analytics.todayVisits}</p>
+        </div>
+        <div className="bg-white border border-stone-200 rounded-xl p-5">
+          <p className="text-xs font-semibold text-stone-500">Clics réseaux</p>
+          <p className="text-2xl font-extrabold text-onesuch-navy mt-1">
+            {(analytics.socialClicks?.facebook || 0) + (analytics.socialClicks?.instagram || 0)}
+          </p>
+          <p className="text-[11px] text-stone-500 mt-0.5">
+            FB {analytics.socialClicks?.facebook || 0} · IG {analytics.socialClicks?.instagram || 0}
+          </p>
         </div>
         <div className="bg-white border border-stone-200 rounded-xl p-5">
           <p className="text-xs font-semibold text-stone-500">Chiffre d&apos;affaires</p>
@@ -470,8 +479,8 @@ export default function AdminPage() {
       {/* Onglets */}
       <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
         {[
+          { id: "stats", label: "📊 Statistiques" },
           { id: "orders", label: `Commandes (${orders.length})` },
-          { id: "stats", label: "Statistiques" },
           { id: "products", label: `Boutique & Import (${products.length})` },
           { id: "blog", label: `Blog & Newsletter (${posts.length})` },
           { id: "members", label: `Clients / Membres (${members.length})` },
