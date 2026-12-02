@@ -402,7 +402,7 @@ export default function AdminPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Par défaut en local : onesuch2026"
+              placeholder="Entrez votre mot de passe"
               className="w-full px-3.5 py-2.5 border border-stone-300 rounded-lg text-sm outline-none"
             />
           </div>
